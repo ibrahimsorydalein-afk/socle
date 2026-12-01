@@ -19,7 +19,6 @@ export function useRoles(activeOnly = true): { roles: ClientRole[]; loading: boo
 
   useEffect(() => {
     let cancelled = false
-    setLoading(true)
     fetch(`/api/roles?active=${activeOnly ? "true" : "false"}`)
       .then((res) => {
         if (!res.ok) throw new Error(String(res.status))
