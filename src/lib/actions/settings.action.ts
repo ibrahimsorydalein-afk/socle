@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 
 import { logAudit } from "@/lib/audit/server"
-import { canManageSettings } from "@/lib/auth/permissions"
+import { can } from "@/lib/auth/can"
 import { requireUser } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 import type { ActionResult } from "@/types/actions"
@@ -14,7 +14,7 @@ export async function updateSettings(
   formData: FormData
 ): Promise<ActionResult> {
   const user = await requireUser()
-  if (!canManageSettings(user.role)) {
+  if (!(await can(user, "settings.manage"))) {
     return { ok: false, error: "Accès refusé." }
   }
 
@@ -53,7 +53,7 @@ export async function toggleModule(
   formData: FormData
 ): Promise<ActionResult> {
   const user = await requireUser()
-  if (!canManageSettings(user.role)) {
+  if (!(await can(user, "modules.manage"))) {
     return { ok: false, error: "Accès refusé." }
   }
 

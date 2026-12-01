@@ -1,13 +1,14 @@
 import { AccessDenied } from "@/components/features/auth/access-denied"
 import { UsersBoard } from "@/components/features/users/users-board"
 import { UserCreateModal } from "@/components/features/users/user-create-modal"
+import { can } from "@/lib/auth/can"
 import { requireUser } from "@/lib/auth/session"
 
 export const metadata = { title: "Utilisateurs — Socle" }
 
 export default async function UsersPage() {
   const actor = await requireUser()
-  if (actor.role !== "admin") return <AccessDenied />
+  if (!(await can(actor, "users.manage"))) return <AccessDenied />
 
   return (
     <div className="space-y-6">

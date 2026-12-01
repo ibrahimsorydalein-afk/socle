@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 
 import { logAudit } from "@/lib/audit/server"
-import { canManageUsers } from "@/lib/auth/permissions"
+import { can } from "@/lib/auth/can"
 import { requireUser } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 import { userPermissionSchema, rolePermissionSchema, permissionScopeSchema, permissionKeySchema } from "@/lib/validation/permissions"
@@ -19,7 +19,7 @@ export async function assignPermission(
   formData: FormData
 ): Promise<ActionResult> {
   const actor = await requireUser()
-  if (!canManageUsers(actor.role)) return { ok: false, error: "Accès refusé." }
+  if (!(await can(actor, "roles.manage"))) return { ok: false, error: "Accès refusé." }
 
   const scope = formData.get("scope")
   const targetId = formData.get("targetId")

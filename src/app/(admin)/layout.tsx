@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation"
 
+import { can } from "@/lib/auth/can"
 import { requireUser } from "@/lib/auth/session"
 
 export default async function AdminLayout({
@@ -8,7 +9,7 @@ export default async function AdminLayout({
   children: React.ReactNode
 }) {
   const user = await requireUser()
-  if (user.role !== "admin") redirect("/dashboard")
+  if (!(await can(user, "roles.manage"))) redirect("/dashboard")
 
   return <>{children}</>
 }

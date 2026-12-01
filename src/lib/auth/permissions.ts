@@ -184,3 +184,23 @@ export function getEffectivePermissionKeys(
   }
   return keys
 }
+
+/**
+ * Permission keys (source de vérité DB `permissions`).
+ * À combiner avec `can(user, key)` (server-only) / `has_permission`.
+ */
+export const PERMISSION_KEYS_DB = {
+  dashboardView: "dashboard.view",
+  usersView: "users.view",
+  usersManage: "users.manage",
+  usersCreate: "users.create",
+  usersUpdate: "users.update",
+  rolesRead: "roles.read",
+  rolesManage: "roles.manage",
+  permissionsRead: "permissions.read",
+  modulesManage: "modules.manage",
+  auditView: "audit.view",
+  settingsManage: "settings.manage",
+} as const
+
+export type PermissionKeyDb = (typeof PERMISSION_KEYS_DB)[keyof typeof PERMISSION_KEYS_DB]

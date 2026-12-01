@@ -6,6 +6,7 @@ import { logAudit } from "@/lib/audit/server"
 
 import { requireUser } from "@/lib/auth/session"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { can } from "@/lib/auth/can"
 import { createClient } from "@/lib/supabase/server"
 import { z } from "zod"
 import type { ActionResult } from "@/types/actions"
@@ -15,7 +16,7 @@ export async function updateUserRole(
   formData: FormData
 ): Promise<ActionResult> {
   const actor = await requireUser()
-  if (actor.role !== "admin") return { ok: false, error: "Accès refusé." }
+  if (!(await can(actor, "users.manage"))) return { ok: false, error: "Accès refusé." }
 
   const userId = formData.get("userId")
   const role = formData.get("role")
@@ -60,7 +61,7 @@ export async function updateUserProfile(
   formData: FormData
 ): Promise<ActionResult> {
   const actor = await requireUser()
-  if (actor.role !== "admin") return { ok: false, error: "Accès refusé." }
+  if (!(await can(actor, "users.manage"))) return { ok: false, error: "Accès refusé." }
 
   const isActiveRaw = formData.get("isActive")
   const isActive = isActiveRaw === "true" || isActiveRaw === "on" || isActiveRaw === "1"
@@ -159,7 +160,7 @@ export async function createUser(
   formData: FormData
 ): Promise<ActionResult> {
   const actor = await requireUser()
-  if (actor.role !== "admin") return { ok: false, error: "Accès refusé." }
+  if (!(await can(actor, "users.manage"))) return { ok: false, error: "Accès refusé." }
 
   const parsed = createUserSchema.safeParse({
     email: formData.get("email"),

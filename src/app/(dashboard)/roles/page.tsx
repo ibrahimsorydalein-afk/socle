@@ -1,6 +1,6 @@
 import { AccessDenied } from "@/components/features/auth/access-denied"
 import { RolesBoard, type PermissionOption } from "@/components/features/roles/roles-board"
-import { canManageUsers } from "@/lib/auth/permissions"
+import { can } from "@/lib/auth/can"
 import { getPermissions, getRoles } from "@/lib/auth/roles"
 import { requireUser } from "@/lib/auth/session"
 
@@ -8,7 +8,7 @@ export const metadata = { title: "Gestion des rôles — Socle" }
 
 export default async function RolesPage() {
   const user = await requireUser()
-  if (!canManageUsers(user.role)) return <AccessDenied />
+  if (!(await can(user, "roles.manage"))) return <AccessDenied />
 
   const [roles, permissions] = await Promise.all([getRoles(), getPermissions()])
 

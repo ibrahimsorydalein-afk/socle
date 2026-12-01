@@ -96,3 +96,43 @@ alter table public.profiles add constraint profiles_role_fkey foreign key (role)
 drop type public.app_role;
 
 grant execute on function public.has_permission(uuid, text) to authenticated;
+
+-- Défauts role_permissions (manager/operator ; admin a tout via has_permission)
+insert into public.role_permissions (role, permission_key, granted) values
+  ('manager','dashboard.view',true),('manager','users.view',true),('manager','roles.read',true),('manager','permissions.read',true),
+  ('operator','dashboard.view',true)
+on conflict (role, permission_key) do update set granted = true;
+
+-- RLS permission-based
+drop policy if exists profiles_update_admin on public.profiles;
+create policy profiles_update_admin on public.profiles for update to authenticated
+  using (public.has_permission(auth.uid(), 'users.manage')) with check (public.has_permission(auth.uid(), 'users.manage'));
+drop policy if exists roles_select_admin on public.roles;
+create policy roles_select_admin on public.roles for select to authenticated using (public.has_permission(auth.uid(), 'roles.manage'));
+drop policy if exists roles_insert_admin on public.roles;
+create policy roles_insert_admin on public.roles for insert to authenticated with check (public.has_permission(auth.uid(), 'roles.manage'));
+drop policy if exists roles_update_admin on public.roles;
+create policy roles_update_admin on public.roles for update to authenticated using (public.has_permission(auth.uid(), 'roles.manage')) with check (public.has_permission(auth.uid(), 'roles.manage'));
+drop policy if exists roles_delete_admin on public.roles;
+create policy roles_delete_admin on public.roles for delete to authenticated using (public.has_permission(auth.uid(), 'roles.manage') and not is_system);
+drop policy if exists permissions_select_admin on public.permissions;
+create policy permissions_select_admin on public.permissions for select to authenticated using (public.has_permission(auth.uid(), 'permissions.read'));
+drop policy if exists role_permissions_select_admin on public.role_permissions;
+create policy role_permissions_select_admin on public.role_permissions for select to authenticated using (public.has_permission(auth.uid(), 'roles.manage'));
+drop policy if exists role_permissions_insert_admin on public.role_permissions;
+create policy role_permissions_insert_admin on public.role_permissions for insert to authenticated with check (public.has_permission(auth.uid(), 'roles.manage'));
+drop policy if exists role_permissions_update_admin on public.role_permissions;
+create policy role_permissions_update_admin on public.role_permissions for update to authenticated using (public.has_permission(auth.uid(), 'roles.manage')) with check (public.has_permission(auth.uid(), 'roles.manage'));
+
+-- set_role_permissions : has_permission(roles.manage)
+create or replace function public.set_role_permissions(p_role_key text, p_permission_keys text[])
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.has_permission(auth.uid(), 'roles.manage') then raise exception 'Acces refuse'; end if;
+  if not exists (select 1 from public.roles where key = p_role_key) then raise exception 'Role introuvable'; end if;
+  if exists (select 1 from unnest(p_permission_keys) k where not exists (select 1 from public.permissions p where p.key = k)) then raise exception 'Permission invalide'; end if;
+  delete from public.role_permissions rp where rp.role = p_role_key and rp.permission_key <> all (coalesce(p_permission_keys, array[]::text[]));
+  insert into public.role_permissions (role, permission_key, granted, granted_by, granted_at)
+  select p_role_key, k, true, auth.uid(), now() from unnest(coalesce(p_permission_keys, array[]::text[])) k
+  on conflict (role, permission_key) do update set granted = true, granted_by = auth.uid(), granted_at = now();
+end; $$;

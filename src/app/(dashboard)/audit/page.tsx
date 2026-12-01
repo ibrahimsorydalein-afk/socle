@@ -2,7 +2,7 @@ import { ScrollText } from "lucide-react"
 
 import { AccessDenied } from "@/components/features/auth/access-denied"
 import { AuditTable, type AuditRow } from "@/components/features/audit/audit-table"
-import { canViewAudit } from "@/lib/auth/permissions"
+import { can } from "@/lib/auth/can"
 import { requireUser } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 
@@ -10,7 +10,7 @@ export const metadata = { title: "Audit — Socle" }
 
 export default async function AuditPage() {
   const user = await requireUser()
-  if (!canViewAudit(user.role)) return <AccessDenied />
+  if (!(await can(user, "audit.view"))) return <AccessDenied />
 
   const supabase = await createClient()
   const { data: events } = await supabase

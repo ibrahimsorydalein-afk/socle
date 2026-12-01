@@ -4,13 +4,14 @@ import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
 import { logAudit } from "@/lib/audit/server"
+import { can } from "@/lib/auth/can"
 import { requireUser } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 import type { ActionResult } from "@/types/actions"
 
 async function requireRolesManager() {
   const user = await requireUser()
-  if (user.role !== "admin") return null // TODO phase permission-based has_permission(roles.manage)
+  if (!(await can(user, "roles.manage"))) return null // permission-based has_permission(roles.manage)
   return user
 }
 

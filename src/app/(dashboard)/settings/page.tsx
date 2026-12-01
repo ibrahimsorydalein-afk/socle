@@ -5,6 +5,7 @@ import { ModuleToggle } from "@/components/features/settings/module-toggle"
 import { Alert } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { can } from "@/lib/auth/can"
 import { requireUser } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 
@@ -23,7 +24,7 @@ export default async function SettingsPage() {
     supabase.from("module_flags").select("key, enabled").order("key"),
   ])
 
-  const canEdit = user.role === "admin"
+  const canEdit = await can(user, "settings.manage")
 
   return (
     <div className="space-y-6">

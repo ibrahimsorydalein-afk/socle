@@ -3,7 +3,7 @@ import { ArrowRight, Boxes, CircleCheck, Clock3, Layers3, ShieldCheck } from "lu
 
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { canViewAudit } from "@/lib/auth/permissions"
+import { can } from "@/lib/auth/can"
 import { requireUser } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 
@@ -31,7 +31,7 @@ export default async function DashboardPage() {
   ])
 
   const enabledCount = flags?.filter((flag) => flag.enabled).length ?? 0
-  const canReadAudit = canViewAudit(user.role)
+  const canReadAudit = await can(user, "audit.view")
 
   return (
     <div className="space-y-8">

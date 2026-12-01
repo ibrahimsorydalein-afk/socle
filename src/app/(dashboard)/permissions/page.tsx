@@ -1,7 +1,7 @@
 import { AccessDenied } from "@/components/features/auth/access-denied"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { PermissionsTable } from "@/components/features/permissions/permissions-table"
-import { canManageUsers } from "@/lib/auth/permissions"
+import { can } from "@/lib/auth/can"
 import { getPermissions } from "@/lib/auth/roles"
 import { requireUser } from "@/lib/auth/session"
 
@@ -9,7 +9,7 @@ export const metadata = { title: "Permissions — Socle" }
 
 export default async function PermissionsPage() {
   const user = await requireUser()
-  if (!canManageUsers(user.role)) return <AccessDenied />
+  if (!(await can(user, "permissions.read"))) return <AccessDenied />
 
   const permissions = await getPermissions()
 

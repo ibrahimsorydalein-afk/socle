@@ -4,7 +4,7 @@ import { Blocks, LogOut } from "lucide-react"
 import { NavLink, type NavIcon } from "@/components/layouts/nav-link"
 import { UserMenu } from "@/components/layouts/user-menu"
 import { Button } from "@/components/ui/button"
-import { canManageUsers, canViewAudit, canViewUsers } from "@/lib/auth/permissions"
+import { can } from "@/lib/auth/can"
 import { signOut } from "@/lib/actions/auth.action"
 import type { CurrentUser } from "@/lib/auth/session"
 
@@ -13,15 +13,16 @@ type NavEntry = {
   label: string
   icon: NavIcon
   category: string
+  permission: string
 }
 
 const NAV: NavEntry[] = [
-  { href: "/dashboard", label: "Tableau de bord", icon: "dashboard", category: "Espace de travail" },
-  { href: "/users", label: "Utilisateurs", icon: "users", category: "Administration" },
-  { href: "/settings", label: "Paramètres", icon: "settings", category: "Administration" },
-  { href: "/audit", label: "Audit", icon: "audit", category: "Administration" },
-  { href: "/permissions", label: "Permissions", icon: "permissions", category: "Configuration" },
-  { href: "/roles", label: "Gestion des rôles", icon: "roles", category: "Configuration" },
+  { href: "/dashboard", label: "Tableau de bord", icon: "dashboard", category: "Espace de travail", permission: "dashboard.view" },
+  { href: "/users", label: "Utilisateurs", icon: "users", category: "Administration", permission: "users.manage" },
+  { href: "/settings", label: "Paramètres", icon: "settings", category: "Administration", permission: "settings.manage" },
+  { href: "/audit", label: "Audit", icon: "audit", category: "Administration", permission: "audit.view" },
+  { href: "/permissions", label: "Permissions", icon: "permissions", category: "Configuration", permission: "permissions.read" },
+  { href: "/roles", label: "Gestion des rôles", icon: "roles", category: "Configuration", permission: "roles.manage" },
 ]
 
 const CATEGORY_ORDER = [
@@ -41,20 +42,18 @@ function NavList({ items }: { items: NavEntry[] }) {
   )
 }
 
-export function AppShell({
+export async function AppShell({
   user,
   children,
 }: {
   user: CurrentUser
   children: React.ReactNode
 }) {
-  const navigation = NAV.filter(
-    (item) =>
-      (item.href !== "/users" || canViewUsers(user.role)) &&
-      (item.href !== "/audit" || canViewAudit(user.role)) &&
-      (item.href !== "/permissions" || canManageUsers(user.role)) &&
-      (item.href !== "/roles" || canManageUsers(user.role))
+  // Menus visibles selon PERMISSIONS (has_permission), pas une liste frontend.
+  const visibleFlags = await Promise.all(
+    NAV.map(async (item) => (await can(user, item.permission)) || (item.href === "/dashboard" && !!user))
   )
+  const navigation = NAV.filter((_, index) => visibleFlags[index])
 
   const groupedNavigation = CATEGORY_ORDER.map((category) => ({
     category,
