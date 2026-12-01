@@ -33,3 +33,10 @@
 
 - `resources/README_SCOLE_DOCUMENTATION.md`
 - `AGENTS.md`
+
+## Contexte combiné SOCLE + FMS (ajout)
+
+- **Priorité FMS hydrocarbure** mais **ne pas réduire le socle SOCLE.** FMS **module sectoriel**, pas remplacement stack (`resources/11_fms_hydrocarbure.md`).
+- **DA HYBRID PREMIUM — D inchangée + renforcée** ; tokens, Inter, FR, responsive, WCAG, no-nested, tableaux, sidebar ; pas hex dur.
+- **Sécurité : permission-based** `can()`/`has_permission`, RLS, `roles`+`permissions`, `is_admin`, trigger, audit, `getUser`, Zod, service key serveur. FMS **RG01-RG12**.
+- **Pas de module FMS sans `socle-validate-module` + `validation_cas_reel` + flag + RLS.**

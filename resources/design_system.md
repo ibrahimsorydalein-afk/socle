@@ -51,7 +51,7 @@ Socle doit donner l’impression d’un produit **fiable, professionnel et premi
 
 ### 2.3 Typographie
 
-- **Police principale** : sans-serif moderne et lisible (ex. Geist, Inter, Sora selon choix final). À valider.
+- **Police principale** : **Inter** (définitif, `next/font/google`, `--font-inter`, `--font-sans`). Plus « Geist/Sora » à valider.
 - **Hiérarchie** :
   - H1: 32/40, semibold
   - H2: 24/32, semibold
@@ -140,8 +140,22 @@ Socle doit donner l’impression d’un produit **fiable, professionnel et premi
 
 ## 9. Points à valider
 
-- [ ] Police finale (Geist vs Inter vs Sora ou autre).
+- [x] Police finale : **Inter**.
 - [ ] Couleur primary par défaut de Socle.
 - [ ] Niveau de densité (confort/compact) pour écrans opérationnels.
 - [ ] Mode sombre : prioritaire ou plus tard.
 - [ ] Logo/identité Socle définitive.
+
+---
+
+## 9. Direction combinée (SOCLE socle + FMS hydrocarbure)
+
+- **Direction inchangée : HYBRID PREMIUM — D.** On **ne diminue pas** la fondation DA.
+- **SOCLE socle** + **module hydrocarbure FMS** (camions-citernes, transport hydrocarbure). FMS **priorisé** mais **sans remplacer le socle**.
+- **Tokens** (`oklch`, pas de hex dur composant), **Inter**, FR, responsive, WCAG AA, clair+sombre, 1 CTA, états, modal, tableaux, sidebar navy, no-nesting.
+- Voir `resources/11_fms_hydrocarbure.md` + `resources/03_identite_visuelle_et_design_system.md`.
+
+### Implémentation réelle (honnête)
+- Doc palette `#hex`, **implémentation `oklch`** + `--sidebar #14243a` + tokens. `APP_PRIMARY_COLOR` aligné `#3478F6`.
+- `src/styles/globals.css`, `src/app/layout.tsx`, `src/components/ui/*`. 
+- `cn()`, `rounded-*`, tokens `sidebar-*`, `motion`, `tw-animate-css`. 

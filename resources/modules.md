@@ -167,3 +167,7 @@
 - [ ] Niveau de personnalisation attendu par les premiers clients.
 - [ ] Besoins de rapports/exports par profil.
 - [ ] Contraintes réglementaires par secteur.
+
+## FMS hydrocarbure (cahier des charges fourni, combiné)
+
+**`resources/11_fms_hydrocarbure.md`.** FMS **prioritaire + combiné socle**, **NON validé** (Candidat/À rechercher), **pas construire** sans `socle-validate-module` + `validation_cas_reel`. B-001/B-002/B-004 + A + C. `FMS` ≠ remplacement stack/socle. 

@@ -41,3 +41,14 @@ Desktop / tablette / mobile ; thème clair par défaut, sombre disponible.
 
 - `resources/02_identite_visuelle_et_design_system.md`
 - `resources/design_system.md`
+
+---
+
+## 8. Implémentation réelle + combinaison (non réduite)
+
+- **DA inchangée : HYBRID PREMIUM — D.** Rien ici ne diminue la fondation.
+- **Implémentation** : `src/styles/globals.css` `@theme inline` + `:root/.dark`, **`oklch`**, `--sidebar`, `Inter`, `cn()`, `@base-ui`+shadcn. **Pas de hex dur composant.**
+- **Honnête écart** : doc `#hex` vs `oklch`, `--sidebar #14243a`, `APP_PRIMARY_COLOR #3478F6`. Ne pas masquer.
+- **Combiné SOCLE + FMS** : voir `resources/11_fms_hydrocarbure.md`. FMS **priorisé**, socle conservé.
+- **Tableaux** : riches, **aucun nesting**, `DataTable`/`UsersTable`, responsive. 
+- **Sécurité/design** `socle-security-review` + `socle-design-review`. 

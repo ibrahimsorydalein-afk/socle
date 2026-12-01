@@ -39,6 +39,13 @@
 
 ---
 
+## 2.5. Contexte combiné SOCLE + FMS (DA + sécurité)
+
+- **FMS hydrocarbure (`resources/11_fms_hydrocarbure.md`) PRIORITAIRE** mais **ne pas réduire le socle SOCLE.** Module sectoriel, **pas app Django**. 
+- **DA HYBRID PREMIUM — D inchangée + renforcée** (`resources/design_system.md`, `resources/03_identite_visuelle_et_design_system.md`, `resources/specialisations/02-design-ux-ui.md`): **Inter**, tokens (pas hex dur composant), FR, responsive, WCAG AA, clair+sombre, 1 CTA, états, modal, **tableaux sans nesting**, navy sidebar. 
+- **Sécurité permission-based** `can()`/`has_permission`, `roles`+`permissions`, RLS, trigger, audit, `getUser`, Zod, service key serveur, `socle-security-review`. 
+- **Aucun module FMS sans `socle-validate-module` + `resources/validation_cas_reel.md`.** 
+
 ## 3. Documents de référence — à lire avant de coder
 
 - **`resources/vision_produit.md`** — vision, objectifs, non-objectifs, principes.

@@ -78,7 +78,7 @@ Donner l’impression d’un produit **fiable, professionnel et premium**, capab
 
 ## 8. Points à valider
 
-- [ ] Police finale (Geist, Inter, Sora…).
+- [x] Police finale : **Inter**.
 - [ ] Couleur primary par défaut de Socle.
 - [ ] Densité confort vs compact pour les écrans opérationnels.
 - [ ] Mode sombre : prioritaire ou plus tard.

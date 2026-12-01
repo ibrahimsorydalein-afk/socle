@@ -717,3 +717,11 @@ lint 0 (warnings nettoyés), build OK, 17/17.
 ### ⚠️ Conflit (honnête)
 - **Schéma appliqué en DB** + code OK, mais **PAS non-régression browser**. 
 - **Pas encore** : permission-based `can()` rewrite (`canViewUsers`, `canViewAudit`, `canManageUsers`, `canManageSettings`, `hasAtLeastRole`, `ROLE_RANK`, `ROLE_BASE_PERMISSIONS`, `PERMISSIONS`/`PERMISSION_KEYS` TS, `assignPermission`, `PermissionsAdmin` restés), `app_role`→`AppRole` types legacy, **hardcoded `ROLES`/`ROLE_LABELS`** (`RoleForm`, `UserCreateModal`, `UserEditModal`, `UsersTable`, `RoleBadge`, `RoleForm`) → source `GET /api/roles`, `user_roles` multi-role, `/roles` édition permissions + `setRolePermissions` + confirmation + anti-suppression utilisée + `role_permissions` RPC transactionnelle, `canView*`→`has_permission`, prod checks.
+
+## 2026-12-01 — DA combinée + guides agents resources/ rectifiés + FMS priorité
+
+- DA **non diminuée** : **HYBRID PREMIUM D** + **Inter** + tokens + FR + responsive + WCAG + clair/sombre + no-nested + tableaux + navy + permission-based.
+- **Corrections guides** : `design_system.md` (Inter définitif, `oklch`, sidebar, combiné, écarts), `03_identite...` (impl + combiné honnête), `specialisations/02` (Inter), `07_regles` (combiné + `has_permission` + FMS), `04_priorites` (FMS prioritaire + gate), `modules.md`, **`AGENTS.md`**.
+- **Nouveau `resources/11_fms_hydrocarbure.md`.** 
+- `src/lib/constants.ts` `APP_PRIMARY_COLOR` `#2563eb`→**`#3478f6`**. 
+- **Non contourné** : `socle-validate-module` + `validation_cas_reel` + module flag + RLS + `has_permission`. 

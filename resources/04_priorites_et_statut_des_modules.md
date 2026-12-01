@@ -74,3 +74,7 @@ Les fonctionnalités sont classées en quatre catégories :
 - `resources/01_catalogue_fonctionnel_socle.md`
 - `resources/modules.md`
 - `resources/00_essence_du_projet.md`
+
+## Context combiné FMS priorisé (ajout)
+
+**Prioriser FMS hydrocarbure (`resources/11_fms_hydrocarbure.md`) + socle SOCLE.** `FMS` = module sectoriel, pas remplacement. **Aucun module activé sans `socle-validate-module` + `validation_cas_reel`.** 
