@@ -449,3 +449,30 @@ Réorganiser le design des écrans existants (accueil `/`, connexion `/login`, t
 
 - [ ] Validation visuelle mobile / design finale par le porteur.
 - [ ] Confirmation du lot de corrections d’implémentation (middleware → proxy, police Inter) avant suite fonctionnelle.
+
+---
+
+## 2026-12-01 — Ajustements design : sidebar, dashboard, parametres
+
+### Objectif
+
+Approfondir la réorganisation design demandée : sidebar, tableau de bord et page parametres.
+
+### Fichiers modifiés
+
+- `src/components/layouts/app-shell.tsx` : sidebar desktop repensée (marque avec icone Blocks, nav, user footer), top bar mobile repensée (brand + navigation scrollable + deconnexion).
+- `src/app/(dashboard)/dashboard/page.tsx` : KPI enrichis avec icônes (Instance, Modules actifs, Sécurité, Langue), sections conservées.
+- `src/app/(dashboard)/settings/page.tsx` : icône `TriangleAlert` pour l’alerte « Aucun cas réel validé » (plus coherent).
+
+### Design system appliqué
+
+- Tokens, un CTA primary par zone, états, français, mobile-first, icônes coherentes.
+
+### Vérifications
+
+- `pnpm lint` → OK ; `pnpm build` → OK ; `pnpm test` → 10/10.
+
+### En attente
+
+- [ ] Validation design finale (sidebar / dashboard / parametres) par le porteur.
+- [ ] Correction implementation restante (middleware → proxy, police Inter) avant suite fonctionnelle.

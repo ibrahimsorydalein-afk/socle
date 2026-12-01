@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { LogOut } from "lucide-react"
+import { Blocks, LogOut } from "lucide-react"
 
 import { NavLink, type NavIcon } from "@/components/layouts/nav-link"
 import { Badge } from "@/components/ui/badge"
@@ -15,6 +15,16 @@ const NAV: { href: string; label: string; icon: NavIcon }[] = [
   { href: "/audit", label: "Audit", icon: "audit" },
 ]
 
+function NavList({ items }: { items: { href: string; label: string; icon: NavIcon }[] }) {
+  return (
+    <nav aria-label="Navigation principale" className="flex gap-1">
+      {items.map((item) => (
+        <NavLink key={item.href} {...item} />
+      ))}
+    </nav>
+  )
+}
+
 export function AppShell({
   user,
   children,
@@ -28,12 +38,15 @@ export function AppShell({
       (item.href !== "/audit" || canViewAudit(user.role))
   )
 
+  const initials = (user.fullName || user.email).slice(0, 2).toUpperCase()
+
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
-      <aside className="border-b border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
-        <div className="hidden h-16 items-center gap-2 px-5 lg:flex">
-          <div className="flex size-8 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
-            S
+      {/* Sidebar — desktop */}
+      <aside className="hidden border-b border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r lg:bg-card">
+        <div className="hidden h-16 shrink-0 items-center gap-2 px-5 lg:flex">
+          <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Blocks className="size-5" aria-hidden />
           </div>
           <div>
             <p className="text-sm font-semibold leading-tight">Socle</p>
@@ -43,17 +56,15 @@ export function AppShell({
 
         <nav
           aria-label="Navigation principale"
-          className="flex gap-1 overflow-x-auto px-3 py-2 lg:mt-4 lg:flex-col lg:overflow-visible lg:px-3 lg:py-0"
+          className="flex flex-1 flex-col gap-1 lg:mt-4 lg:overflow-visible"
         >
-          {navigation.map((item) => (
-            <NavLink key={item.href} {...item} />
-          ))}
+          <NavList items={navigation} />
         </nav>
 
         <div className="hidden border-t border-border p-4 lg:mt-auto lg:block">
           <div className="mb-3 flex items-center gap-2">
-            <div className="flex size-9 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
-              {(user.fullName || user.email).slice(0, 2).toUpperCase()}
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
+              {initials}
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{user.fullName || "Utilisateur"}</p>
@@ -71,30 +82,30 @@ export function AppShell({
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="flex h-14 items-center justify-between gap-2 border-b border-border px-4 lg:hidden">
-          <Link href="/dashboard" className="flex min-h-11 items-center gap-2">
+        {/* Top bar mobile */}
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-background px-4 lg:hidden">
+          <Link href="/dashboard" className="flex min-h-11 shrink-0 items-center gap-2">
             <span className="flex size-8 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
-              S
+              <Blocks className="size-4" aria-hidden />
             </span>
             <span className="font-semibold">Socle</span>
           </Link>
-          <div className="flex items-center gap-2">
-            <Badge variant="primary" className="hidden sm:inline-flex">
-              {ROLE_LABELS[user.role]}
-            </Badge>
-            <form action={signOut}>
-              <Button
-                type="submit"
-                variant="ghost"
-                size="md"
-                className="px-3"
-                aria-label="Se déconnecter"
-              >
-                <LogOut className="size-4" aria-hidden />
-              </Button>
-            </form>
+          <div className="min-w-0 flex-1 overflow-x-auto">
+            <NavList items={navigation} />
           </div>
+          <form action={signOut}>
+            <Button
+              type="submit"
+              variant="ghost"
+              size="md"
+              className="px-3"
+              aria-label="Se déconnecter"
+            >
+              <LogOut className="size-4" aria-hidden />
+            </Button>
+          </form>
         </header>
+
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>

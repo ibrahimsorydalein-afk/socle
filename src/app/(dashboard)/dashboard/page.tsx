@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowRight, CircleCheck, Clock3, Layers3, ShieldCheck } from "lucide-react"
+import { ArrowRight, Boxes, CircleCheck, Clock3, Layers3, ShieldCheck } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -49,7 +49,12 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Instance</CardDescription>
-            <CardTitle className="text-xl">{settings?.instance_name ?? "Socle"}</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-xl">
+              <span className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary">
+                <Boxes className="size-4" aria-hidden />
+              </span>
+              {settings?.instance_name ?? "Socle"}
+            </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
             <p className="text-sm text-muted-foreground">Configuration de cette instance</p>

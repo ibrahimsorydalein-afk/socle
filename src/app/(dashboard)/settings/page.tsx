@@ -1,4 +1,4 @@
-import { CircleCheck, LockKeyhole } from "lucide-react"
+import { LockKeyhole, TriangleAlert } from "lucide-react"
 
 import { SettingsForm } from "@/components/features/settings/settings-form"
 import { ModuleToggle } from "@/components/features/settings/module-toggle"
@@ -84,7 +84,7 @@ export default async function SettingsPage() {
               <p className="text-sm text-muted-foreground">Aucun module configuré.</p>
             )}
             <Alert variant="warning">
-              <CircleCheck className="size-4" aria-hidden />
+              <TriangleAlert className="size-4" aria-hidden />
               Aucun cas réel validé : ne pas activer de module pour la production.
             </Alert>
           </CardContent>
