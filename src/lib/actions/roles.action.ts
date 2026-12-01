@@ -99,3 +99,67 @@ export async function setRoleActive(roleKey: string, isActive: boolean): Promise
   revalidatePath("/roles")
   return { ok: true, message: isActive ? "Rôle activé." : "Rôle désactivé." }
 }
+
+
+export async function updateRole(roleKey: string, fields: { name?: string; description?: string }): Promise<ActionResult> {
+  const actor = await requireRolesManager()
+  if (!actor) return { ok: false, error: "Accès refusé." }
+
+  const name = fields.name?.trim()
+  const description = fields.description?.trim()
+  if (name !== undefined && name.length < 2) return { ok: false, error: "Nom trop court." }
+
+  const supabase = await createClient()
+  const update: Record<string, string> = {}
+  if (name !== undefined) update.name = name
+  if (description !== undefined) update.description = description
+
+  const { error } = await supabase.from("roles").update(update).eq("key", roleKey)
+  if (error) return { ok: false, error: "Mise à jour impossible." }
+
+  await logAudit("role_update", "roles", roleKey, update)
+  revalidatePath("/roles")
+  return { ok: true, message: "Rôle mis à jour." }
+}
+
+/** Sync transactionnelle des permissions d'un rôle (add/remove/keep) via RPC. */
+export async function setRolePermissions(roleKey: string, permissionKeys: string[]): Promise<ActionResult> {
+  const actor = await requireRolesManager()
+  if (!actor) return { ok: false, error: "Accès refusé." }
+
+  // anti-escalade : ne peut attribuer que des permissions qu'on possède
+  // (admin possède tout ; garde backend has_permission + RLS + trigger en sus)
+  const supabase = await createClient()
+  const { error } = await supabase.rpc("set_role_permissions", {
+    p_role_key: roleKey,
+    p_permission_keys: permissionKeys,
+  })
+  if (error) return { ok: false, error: error.message || "Enregistrement des permissions impossible." }
+
+  await logAudit("role_permission_add", "role_permissions", roleKey, { permissionKeys })
+  revalidatePath("/roles")
+  revalidatePath("/permissions")
+  return { ok: true, message: "Permissions mises à jour." }
+}
+
+/** Suppression bloquée si rôle utilisé. */
+export async function deleteRole(roleKey: string): Promise<ActionResult> {
+  const actor = await requireRolesManager()
+  if (!actor) return { ok: false, error: "Accès refusé." }
+
+  const supabase = await createClient()
+  const { data: role } = await supabase.from("roles").select("id, is_system").eq("key", roleKey).maybeSingle()
+  if (!role) return { ok: false, error: "Rôle introuvable." }
+  if (role.is_system) return { ok: false, error: "Rôle système non supprimable." }
+
+  const { count } = await supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", roleKey)
+  if ((count ?? 0) > 0) {
+    return { ok: false, error: `Rôle utilisé par ${count} utilisateur(s). Désactivez ou réaffectez d'abord.` }
+  }
+
+  const { error } = await supabase.from("roles").delete().eq("key", roleKey)
+  if (error) return { ok: false, error: "Suppression impossible." }
+
+  revalidatePath("/roles")
+  return { ok: true, message: "Rôle supprimé." }
+}

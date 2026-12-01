@@ -84,8 +84,7 @@ export function DataTable<TData extends RowData>({
         />
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
-        <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-lg border border-border bg-card shadow-sm">
           <Table>
             <TableHeader className="bg-muted/50">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -120,7 +119,6 @@ export function DataTable<TData extends RowData>({
               )}
             </TableBody>
           </Table>
-        </div>
 
         <div className="flex flex-col gap-3 border-t border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">

@@ -1,7 +1,6 @@
 import { AccessDenied } from "@/components/features/auth/access-denied"
-import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { PermissionsTable } from "@/components/features/permissions/permissions-table"
 import { canManageUsers } from "@/lib/auth/permissions"
 import { getPermissions } from "@/lib/auth/roles"
 import { requireUser } from "@/lib/auth/session"
@@ -33,34 +32,17 @@ export default async function PermissionsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {permissions.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucune permission.</p>
-          ) : (
-            <div className="overflow-x-auto rounded-lg border border-border">
-              <Table>
-                <TableHeader className="bg-muted/50">
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead>Permission</TableHead>
-                    <TableHead>Code</TableHead>
-                    <TableHead>Ressource</TableHead>
-                    <TableHead>Action</TableHead>
-                    <TableHead>Description</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {permissions.map((p) => (
-                    <TableRow key={p.id}>
-                      <TableCell className="font-medium">{p.name}</TableCell>
-                      <TableCell><Badge variant="outline">{p.key}</Badge></TableCell>
-                      <TableCell className="text-muted-foreground">{p.resource}</TableCell>
-                      <TableCell><Badge variant="neutral">{p.action}</Badge></TableCell>
-                      <TableCell className="text-muted-foreground">{p.description}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
+          <PermissionsTable
+            rows={permissions.map((p) => ({
+              id: p.id,
+              key: p.key,
+              name: p.name,
+              resource: p.resource,
+              action: p.action,
+              description: p.description,
+              createdAt: p.createdAt ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "short" }).format(new Date(p.createdAt)) : "—",
+            }))}
+          />
         </CardContent>
       </Card>
     </div>
