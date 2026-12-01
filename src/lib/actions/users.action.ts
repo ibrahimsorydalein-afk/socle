@@ -183,7 +183,9 @@ export async function createUser(
     .eq("id", created.user.id)
 
   if (profileError) {
-    return { ok: false, error: "Utilisateur créé mais profil incomplet." }
+    // Rollback : pas d'utilisateur authentifié sans profil cohérent.
+    await adminClient.auth.admin.deleteUser(created.user.id).catch(() => undefined)
+    return { ok: false, error: "Création impossible." }
   }
 
   await logAudit("update", "profiles", created.user.id, { role: parsed.data.role, created: true })
