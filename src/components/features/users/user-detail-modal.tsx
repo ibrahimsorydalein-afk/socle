@@ -29,7 +29,7 @@ export function UserDetailButton({ user }: { user: UserRow }) {
   )
 }
 
-function UserDetailModal({
+export function UserDetailModal({
   open,
   onOpenChange,
   user,

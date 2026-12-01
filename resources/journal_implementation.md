@@ -638,3 +638,26 @@ Ajout d’un **menu profil / compte** dans la sidebar (remplacement du bloc util
 ### Vérifications
 
 - `pnpm lint` → 0 ; `pnpm build` → OK ; `pnpm test` → 17/17 ; `pnpm types:supabase` OK.
+
+---
+
+## 2026-12-01 — Filtres multi-critères + nettoyage + tableau isolé
+
+### Demande porteur
+
+- Améliorer les filtres ; **pas dans une capsule** ; **multi-critères** ; **nettoyer** ; **seul le tableau bouge, pas toute la page**.
+
+### Changements
+
+- `/users` : filtres retirés du formulaire serveur `<form method=get>` ; `UsersTable` (TanStack) + `UsersBoard` (client).
+- Filtres **hors capsule**, séparés du tableau, `md:flex-wrap`, **multi-critères** (recherche + rôle + statut combinés) + **bouton « Nettoyer les filtres »** (reset).
+- **Seul le tableau** se re-rend, pas toute la page (client `useTable`).
+- `UsersBoard` : `UserCreateModal`, `UserDetailModal`, `UserEditModal`, `onView/onEdit`, création **icône**, pas d’identifiant.
+
+### ⚠️ Conflit à clarifier
+
+- Demande antérieure = filtrage + pagination **backend** ; demande actuelle = **seul le tableau bouge**. Implémentation **client** (`UsersTable`). `DataTable` + `/users` serveur disponibles si backend + partiel requis.
+
+### Vérifications
+
+- `pnpm lint` → 0 ; `pnpm build` → OK ; `pnpm test` → 17/17.

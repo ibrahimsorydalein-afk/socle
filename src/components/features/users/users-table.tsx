@@ -217,8 +217,9 @@ export function UsersTable({ users, onView, onEdit }: UsersTableProps) {
   const pageSize = table.state.pagination.pageSize
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 md:flex-row md:items-center">
+    <div className="space-y-4">
+      {/* Filtres hors du tableau, multi-critères + nettoyage */}
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:flex-wrap">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
@@ -250,6 +251,21 @@ export function UsersTable({ users, onView, onEdit }: UsersTableProps) {
           <option value="active">Actifs</option>
           <option value="inactive">Désactivés</option>
         </select>
+        {(globalFilter !== "" || roleFilter !== "all" || statusFilter !== "all") && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="min-h-11"
+            onClick={() => {
+              setGlobalFilter("")
+              setRoleFilter("all")
+              setStatusFilter("all")
+            }}
+          >
+            Nettoyer les filtres
+          </Button>
+        )}
       </div>
 
       <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
