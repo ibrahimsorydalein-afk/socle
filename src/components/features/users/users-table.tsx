@@ -20,9 +20,9 @@ import {
   globalFilteringFeature,
   rowPaginationFeature,
   rowSortingFeature,
+  filterFn_equalsString,
   tableFeatures,
   useTable,
-  type ColumnFiltersState,
   type SortingState,
 } from "@tanstack/react-table"
 
@@ -67,6 +67,7 @@ const features = tableFeatures({
   sortedRowModel: createSortedRowModel(),
   filteredRowModel: createFilteredRowModel(),
   paginatedRowModel: createPaginatedRowModel(),
+  filterFns: { equalsString: filterFn_equalsString },
 })
 
 const helper = createColumnHelper<typeof features, UserRow>()
@@ -100,7 +101,6 @@ function SortHeader({ label, onToggle }: { label: string; onToggle: () => void }
 
 export function UsersTable({ users, onView, onEdit }: UsersTableProps) {
   const [sorting, setSorting] = useState<SortingState>([])
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
 
   // Filtres : saisie brouillon + appliqués explicitement (bouton Filtrer / Nettoyer).
   const [draft, setDraft] = useState({ q: "", role: "all", status: "all" })
@@ -147,10 +147,12 @@ export function UsersTable({ users, onView, onEdit }: UsersTableProps) {
     }),
     helper.accessor("role", {
       header: "Rôle",
+      filterFn: "equalsString",
       cell: ({ row }) => <RoleBadge role={row.original.role} />,
     }),
     helper.accessor("status", {
       header: "Statut",
+      filterFn: "equalsString",
       cell: ({ row }) => <StatusBadge status={row.original.status} />,
     }),
     helper.accessor("createdAt", {
@@ -205,13 +207,11 @@ export function UsersTable({ users, onView, onEdit }: UsersTableProps) {
       sorting,
       globalFilter: applied.q,
       columnFilters: [
-        ...columnFilters,
         ...(applied.role !== "all" ? [{ id: "role", value: applied.role }] : []),
         ...(applied.status !== "all" ? [{ id: "status", value: applied.status }] : []),
       ],
     },
     onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
     globalFilterFn: (row, _columnId, filterValue) => {
       const user = row.original
       const search = String(filterValue).toLowerCase()
@@ -263,16 +263,14 @@ export function UsersTable({ users, onView, onEdit }: UsersTableProps) {
         <Button type="button" variant="secondary" size="sm" className="min-h-11" onClick={applyFilters}>
           Filtrer
         </Button>
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="sm"
-          className="min-h-11"
           onClick={clearFilters}
+          className="inline-flex min-h-11 items-center rounded-md px-2 text-xs text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           disabled={!filtersActive && draft.q === "" && draft.role === "all" && draft.status === "all"}
         >
-          Nettoyer les filtres
-        </Button>
+          Réinitialiser
+        </button>
       </div>
 
       <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
