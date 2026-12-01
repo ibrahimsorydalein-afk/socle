@@ -257,7 +257,7 @@ export type UsersPageResult = {
  */
 export async function getUsersPage(filters: UsersPageFilters): Promise<UsersPageResult> {
   const actor = await requireUser()
-  if (actor.role !== "admin") return { rows: [], total: 0 }
+  if (!(await can(actor, "users.view"))) return { rows: [], total: 0 }
 
   const supabase = await createClient()
   const adminClient = createAdminClient()
