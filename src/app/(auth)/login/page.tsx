@@ -1,0 +1,59 @@
+import { redirect } from "next/navigation"
+import { Blocks, ShieldCheck } from "lucide-react"
+
+import { LoginForm } from "@/components/features/auth/login-form"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { getCurrentUser } from "@/lib/auth/session"
+import { isSupabaseConfigured } from "@/lib/supabase/config"
+
+type PageProps = {
+  searchParams: Promise<{ next?: string }>
+}
+
+export default async function LoginPage({ searchParams }: PageProps) {
+  const { next } = await searchParams
+
+  if (isSupabaseConfigured()) {
+    const user = await getCurrentUser()
+    if (user) redirect("/dashboard")
+  }
+
+  return (
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-40 left-1/2 size-[36rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+      />
+
+      <div className="grid w-full max-w-5xl gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <section className="hidden space-y-6 lg:block">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
+            <Blocks className="size-3.5" aria-hidden />
+            Plateforme modulaire
+          </div>
+          <h1 className="text-4xl font-semibold tracking-tight text-balance">
+            Digitalisez vos procédures, une brique à la fois.
+          </h1>
+          <p className="max-w-md text-base leading-7 text-muted-foreground">
+            Documents, validations, registres et audit sur un socle commun. Vos données restent
+            isolées, chaque action importante laisse une trace.
+          </p>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <ShieldCheck className="size-4 text-primary" aria-hidden />
+            Accès sécurisé — authentification requise
+          </div>
+        </section>
+
+        <Card className="w-full shadow-lg shadow-primary/5">
+          <CardHeader className="gap-2 pb-4">
+            <CardTitle className="text-2xl">Connexion</CardTitle>
+            <CardDescription>Accédez à votre espace Socle.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <LoginForm next={next} />
+          </CardContent>
+        </Card>
+      </div>
+    </main>
+  )
+}

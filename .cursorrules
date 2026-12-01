@@ -1,0 +1,8 @@
+# Cursor Rules — Socle
+
+Lis `AGENTS.md` à la racine du projet avant de coder. Ce fichier contient le contexte, la stack, la structure et les règles du projet.
+
+Fichiers à consulter au fur et à mesure qu'ils existent :
+- `AGENTS.md` — contexte général et règles
+- `resources/` — documentation projet (architecture, design system, journal, roadmap)
+- `node_modules/next/dist/docs/` — docs de la version Next.js installée

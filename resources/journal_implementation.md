@@ -1,0 +1,280 @@
+# Journal d’implémentation — Socle
+
+> Ce fichier est la mémoire technique du projet. Mettre à jour après chaque phase ou changement significatif.
+
+## Format d’entrée
+
+- **Date**
+- **Objectif**
+- **Fichiers créés/modifiés**
+- **Décisions prises**
+- **Bugs / problèmes rencontrés et corrections**
+- **Patterns / conventions établis**
+- **Tests / vérifications exécutés**
+- **Points à résoudre**
+
+---
+
+## 2026-11-29 — Initialisation du projet Socle
+
+### Objectif
+Créer le projet `socle` (scaffold Next.js) à côté de `web_nafa`, aligner la base technique sur la stack Nafa, puis créer le référentiel documentaire initial dans `resources/`.
+
+### Fichiers créés/modifiés
+- **Scaffold / config** : `package.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs`, `components.json`, `.gitignore`, `.env.example`, `.npmrc`, `pnpm-workspace.yaml`, `opencode.jsonc`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`
+- **App / src** : `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/loading.tsx`, `src/app/error.tsx`, `src/app/not-found.tsx`, `src/app/(auth)/layout.tsx`, `src/app/(main)/layout.tsx`, `src/app/(dashboard)/layout.tsx`, `src/app/(admin)/layout.tsx`, `src/middleware.ts`
+- **Lib / config / types** : `src/lib/utils.ts`, `src/lib/constants.ts`, `src/lib/security.ts`, `src/lib/supabase/{client.ts,server.ts,middleware.ts}`, `src/config/{env.ts,env.public.ts,site.ts}`, `src/types/{index.ts,database.ts}`, `src/styles/globals.css`
+- **Resources** : `resources/vision_produit.md`, `resources/architecture_fonctionnelle.md`, `resources/modules.md`, `resources/design_system.md`, `resources/securite.md`, `resources/bonne_pratique_nextjs.md`, `resources/plan_implementation.md`, `resources/journal_implementation.md`
+
+### Décisions prises
+- Nom provisoire : **Socle**.
+- Stack alignée sur Nafa : Next.js 16, React 19, TypeScript, Tailwind v4, Supabase SSR, shadcn/Base UI, Zod.
+- Modèle cible documenté : **instance indépendante par client** (multi-tenant mutualisé non retenu par défaut).
+- Design system : direction moderne, élégante, sobre, attractive, B2B ; base neutre personnalisable par client.
+- Sécurité : document couvrant fondateur + technique (anti-arnaque/fraude + pratiques techniques).
+- Modules classés A/B/C avec statuts Validé/Candidat/À rechercher ; aucune règle métier non validée présentée comme certaine.
+
+### Bugs / problèmes rencontrés et corrections
+- **Échec `pnpm add` / `pnpm install` par timeout réseau** : les dépendances déclarées dans `package.json` peuvent ne pas être complètement installées. `node_modules` peut être incomplet.
+  - **Correction appliquée** : `package.json` mis à jour manuellement avec les dépendances cibles ; `pnpm install` à relancer jusqu’à succès.
+- **README par défaut create-next-app** : contient encore des mentions Vercel génériques.
+  - **Correction à faire** : réécrire le README pour Socle.
+
+### Patterns / conventions établis
+- Server Component par défaut ; `'use client'` seulement si nécessaire.
+- Server Actions : Zod + auth + permission + exécution.
+- Supabase SSR avec `getUser()` en middleware.
+- Pas de secrets dans le code / pas de `NEXT_PUBLIC_` pour secrets.
+- Documentation `resources/` comme source de vérité avant implémentation produit.
+- Journal obligatoire après changement significatif.
+
+### Tests / vérifications exécutés
+- Création du scaffold via `pnpm create next-app` (commande exécutée).
+- Vérification de la présence des fichiers/dossiers créés.
+- `pnpm install` / `pnpm lint` / `pnpm build` : **non validés à ce stade** à cause de l’installation incomplète des dépendances.
+
+### Points à résoudre
+- [ ] Terminer `pnpm install` et vérifier `pnpm lint` / `pnpm build`.
+- [ ] Nettoyer `README.md` (contenu Vercel par défaut).
+- [ ] Valider identité Socle (nom définitif, logo, couleur primary).
+- [ ] Choisir le premier client/pilote et le premier module A prioritaire.
+- [ ] Définir le schéma Supabase initial (auth, instance/client, rôles, audit).
+- [ ] Mettre en place la stratégie de déploiement des instances indépendantes.
+
+---
+
+## 2026-12-01 — Reprise Phase 0 : cadrage A-001 et vérification des fondations
+
+### Objectif
+Relancer `pnpm install`, vérifier `pnpm lint` et `pnpm build`, cadrer la validation du premier module A sur un cas réel avant tout code produit, et rendre la sécurité opérationnelle.
+
+### Fichiers créés/modifiés
+- **Créé** : `resources/validation_cas_reel.md` — fiche de validation A-001 (informations à renseigner, critères de validation, décision).
+- **Créé** : `postcss.config.mjs` — plugin `@tailwindcss/postcss` (fichier annoncé dans l’entrée d’initialisation mais absent du dépôt).
+- **Modifié** : `pnpm-workspace.yaml` — `core-js: false` dans `allowBuilds` (script de build non approuvé par pnpm 11).
+- **Modifié** : `src/lib/supabase/middleware.ts` — garde de configuration : sans `NEXT_PUBLIC_SUPABASE_URL`/clé, le middleware est ignoré en développement (avec avertissement) et lève une erreur explicite en production.
+- **Modifié** : `resources/securite.md` — ajout de la section 12 « Suivi opérationnel des mesures clés » : comptes critiques au nom de l’entreprise, MFA, backups testés, accès prestataires minimaux.
+- **Modifié** : `resources/journal_implementation.md` — entrée courante.
+
+### Décisions prises
+- **A-001 — Documents et archives** est le module A priorisé pour la validation, mais reste **Candidat** tant que le cas réel n’est pas documenté et validé.
+- Le cas réel sera fourni par le fondateur / entreprise pilote ; aucune hypothèse n’est présentée comme validée.
+- Aucun code produit n’est écrit avant la validation du cas (critères de la fiche).
+- La checklist sécurité est maintenue dans `resources/securite.md` avec un statut initial **Non vérifié** : une ligne n’est cochée que sur preuve.
+
+### Bugs / problèmes rencontrés et corrections
+- **Premier `pnpm install` échoué** : `TimeoutError: The operation was aborted due to timeout` sur les tarballs `next-16.4.6.tgz` et `@next/swc-darwin-arm64-16.4.6.tgz`, après plusieurs retries réseau (erreur 23, débits ~31–34 KiB/s). Ce n’est pas une erreur de code.
+  - **Correction appliquée** : relance avec `npm_config_fetch_timeout=600000`, `npm_config_fetch_retries=5`, `--network-concurrency=2`, `--prefer-offline` → téléchargements terminés.
+- **Deuxième échec `pnpm install`** : `ERR_PNPM_IGNORED_BUILDS` sur `core-js@3.51.0` (script de build non approuvé).
+  - **Correction appliquée** : `allowBuilds.core-js: false` dans `pnpm-workspace.yaml`, puis `pnpm install` → **succès**.
+- **Premier `pnpm build` échoué** : `Can't resolve 'tw-animate-css'` + règles `@apply`, `@theme`, `@custom-variant` inconnues.
+  - **Cause** : `postcss.config.mjs` absent (journal d’initialisation inexact) → plugin Tailwind v4 non chargé.
+  - **Correction appliquée** : création de `postcss.config.mjs` avec `@tailwindcss/postcss` → build réussi.
+- **Localhost en erreur 500** : `pnpm dev` démarrait mais `http://localhost:3000` renvoyait `Your project's URL and Key are required to create a Supabase client!`.
+  - **Cause** : `.env.local` absent → variables Supabase `undefined` → le middleware plantait à chaque requête (`createServerClient`).
+  - **Correction appliquée** : garde dans `updateSession` — en dev, avertissement et middleware ignoré ; en prod, erreur explicite. Vérifié : `curl http://localhost:3000` → **200** et page « Socle » rendue.
+- Avertissement restant : `eslint@9.39.5` déprécié, non bloquant.
+- Avertissement restant : convention `middleware` dépréciée par Next.js 16 au profit de `proxy` ; migration non faite pour l’instant.
+
+### Patterns / conventions établis
+- Validation par un cas réel documenté avant implémentation d’un module (anti-spéculation).
+- Statut de sécurité `Non vérifié` par défaut, preuve requise pour cocher.
+- Journal mis à jour à chaque étape, y compris les incidents d’environnement.
+- Tailwind v4 nécessite bien `postcss.config.mjs` avec `@tailwindcss/postcss` ; ne pas supposer que Next le détecte seul.
+
+### Tests / vérifications exécutés
+- Parcours complet de `resources/*.md`, `AGENTS.md` et des fichiers source/config présents : projet encore au stade scaffold, aucune table métier ni fonctionnalité implémentée.
+- `pnpm install` : **✅ réussi** (lockfile à jour, supply-chain policies OK).
+- `pnpm lint` : **✅ réussi** (aucune erreur ESLint).
+- `pnpm build` : **✅ réussi** (compile + TypeScript + 4 pages statiques générées ; 2 avertissements non bloquants ci-dessus).
+
+### Points à résoudre
+- [ ] Renseigner le cas réel dans `resources/validation_cas_reel.md`, puis décider du passage de A-001 en **Validé**.
+- [ ] Renseigner les responsables et statuts de la checklist opérationnelle `resources/securite.md` (section 12).
+- [ ] Migrer `src/middleware.ts` vers la convention `proxy` de Next.js 16 (avertissement build).
+- [ ] Évaluer la mise à jour d’ESLint 9 déprécié.
+- [ ] Décisions ouvertes héritées de la Phase 0 : pilote, identité Socle, schéma Supabase initial, déploiement multi-instance.
+
+---
+
+## 2026-12-01 — Fondations documentaires : fiches de spécialisation
+
+### Objectif
+Structurer les fondations par domaine avec des fiches opérationnelles dans `resources/` : essence du projet, design, revue de code, bonnes pratiques, anti-piratage, données/RLS, tests et ops. Aucun code produit.
+
+### Fichiers créés/modifiés
+- **Créés** dans `resources/specialisations/` :
+  - `README.md` (index, règles communes, responsables à désigner)
+  - `01-essence-produit.md`
+  - `02-design-ux-ui.md`
+  - `03-code-review.md`
+  - `04-bonnes-pratiques-dev.md`
+  - `05-securite-anti-piratage.md`
+  - `06-donnees-supabase-rls.md`
+  - `07-tests-qa.md`
+  - `08-ops-deploiement.md`
+- **Modifiés** : `AGENTS.md` (références vers la fiche de validation et les spécialisations), `resources/plan_implementation.md` (livrable Phase 0), `resources/journal_implementation.md` (entrée courante).
+
+### Décisions prises
+- Les fiches de spécialisation **complètent** les documents de référence sans les remplacer ; en cas de contradiction, les documents de référence prévalent.
+- Chaque fiche contient des checklists directement utilisables (revue de code, design, sécurité, données, tests, ops).
+- Les rôles/responsables par domaine sont explicitement **à désigner** : aucun nom inventé.
+- La fiche anti-piratage renvoie au suivi opérationnel de `securite.md` section 12 (statut `Non vérifié` par défaut, preuve requise).
+- La fiche données/RLS est marquée **cible non implémentée** : aucune table métier n’existe encore.
+- Aucun code produit ni fonctionnalité module A n’a été ajouté.
+
+### Bugs / problèmes rencontrés et corrections
+- Aucun bug technique. Les fichiers sont purement documentaires ; `pnpm lint` / `pnpm build` ne sont pas impactés.
+
+### Patterns / conventions établis
+- Une fiche par domaine, avec : objectif, règles, checklist, anti-patterns, points à valider.
+- Index unique `resources/specialisations/README.md` pour l’entrée.
+- Toute fiche indique sa source et son statut (référence v0.1 / cible).
+
+### Tests / vérifications exécutés
+- Relecture croisée avec `vision_produit.md`, `architecture_fonctionnelle.md`, `modules.md`, `design_system.md`, `securite.md`, `bonne_pratique_nextjs.md` et `plan_implementation.md`.
+- Vérification que les fiches ne présentent aucune décision non validée comme certaine.
+
+### Points à résoudre
+- [ ] Désigner les responsables par domaine (tableau dans `resources/specialisations/README.md`).
+- [ ] Renseigner le cas réel A-001 dans `resources/validation_cas_reel.md`.
+- [ ] Renseigner les statuts/preuves de `resources/securite.md` section 12.
+- [ ] Choisir l’outillage de tests (Vitest/Playwright) et la CI.
+- [ ] Valider les points ouverts design (police, primary, densité, mode sombre).
+
+---
+
+## 2026-12-01 — Veille bonnes pratiques et skills agents
+
+### Objectif
+Rechercher des dépôts de référence riches en bonnes pratiques, s’en inspirer pour concevoir des skills adaptés à Socle, puis capitaliser dans `resources/` et `.opencode/skills/`. Aucun code produit.
+
+### Contexte réseau
+- `websearch` indisponible (HTTP 402) : contournement par l’API GitHub publique et `raw.githubusercontent.com` via `curl` / `webfetch`.
+- Documentation OpenCode V2 consultée : `https://opencode.ai/docs/skills/` (format `.opencode/skills/<id>/SKILL.md`, `description` = déclencheur, fichiers annexes `references/` et `scripts/`).
+
+### Sources étudiées et retenues
+- `anthropics/skills` — standard Agent Skills, divulgation progressive.
+- `obra/superpowers` — brainstorming avant code, plan, TDD, revue, **verification-before-completion**.
+- `mattpocock/skills` — skills courts et workflow-oriented.
+- `agentsmd/agents.md`, `google-labs-code/design.md`, `agamm/claude-code-owasp`, `wshobson/agents`, `PatrickJS/awesome-cursorrules`.
+- Synthèse complète dans `resources/specialisations/09-skills-agents.md`.
+
+### Fichiers créés
+- **Fiche** : `resources/specialisations/09-skills-agents.md` (sources, principes, ce qu’on rejette, catalogue, format, roadmap).
+- **Skills** (`.opencode/skills/<id>/SKILL.md`) :
+  - `socle-context`
+  - `socle-validate-module`
+  - `socle-code-review`
+  - `socle-security-review`
+  - `socle-design-review`
+  - `socle-supabase`
+  - `socle-verify`
+- **Modifiés** : `resources/specialisations/README.md` (fiche 09 + pointeur skills), `AGENTS.md` (section « Skills du projet » + règle preuve), `resources/journal_implementation.md` (entrée courante), `README.md` (réference `validation_cas_reel.md` et `specialisations/`).
+
+### Décisions prises
+- Un skill = **un workflow précis**, pas une encyclopédie ; la `description` est le déclencheur.
+- Divulgation progressive : les skills renvoient aux documents de `resources/` au lieu de les recopier.
+- Rédaction en français, termes techniques anglais conservés.
+- `socle-verify` interdit toute affirmation de succès sans preuve exécutée et lue.
+- Aucun skill n’autorise à coder un module non validé par un cas réel.
+- Aucun secret ni donnée client dans les skills.
+
+### Bugs / problèmes rencontrés et corrections
+- `websearch` HTTP 402 → API GitHub + `curl` (contourné).
+- Fichier `socle-design-review/SKILL.md` d’abord écrit de façon incomplète (ligne coupée) → réécriture intégrale du fichier avant publication.
+- Aucun impact sur `pnpm lint` / `pnpm build` (fichiers `.md` uniquement).
+
+### Patterns / conventions établis
+- Format skill : frontmatter `name` / `description`, sections « Quand utiliser », « Étapes », « Checklist », « Règles », « Sortie attendue ».
+- Catalogue des skills centralisé dans `09-skills-agents.md` et `AGENTS.md`.
+- Découverte automatique par OpenCode ; pas de configuration supplémentaire requise.
+
+### Tests / vérifications exécutés
+- Lecture des README / structures des dépôts sources via API GitHub.
+- Consultation de la doc officielle OpenCode V2 sur les skills.
+- Vérification de la présence des 7 fichiers `SKILL.md` (liste des fichiers créés ci-dessus).
+
+### Points à résoudre
+- [ ] Tester les skills sur des tâches réelles et ajuster les descriptions de déclenchement.
+- [ ] Ajouter `socle-incident` quand l’ops sera en place.
+- [ ] Ajouter `socle-onboarding-client` quand le modèle d’instance sera validé.
+- [ ] Renseigner le cas réel A-001 (bloque tout code produit).
+- [ ] Tester à nouveau `pnpm lint` / `pnpm build` après les prochains changements (non relancés ici : uniquement des `.md`).
+
+---
+
+## 2026-12-01 — Phase 1 : identité, configuration et audit (développement)
+
+### Objectif
+Mettre en place le socle d’une instance : connexion email/mot de passe, rôles `admin` / `manager` / `operator`, paramètres d’instance, feature flags modules et audit minimal. Aucun module métier : `A-001` reste **Candidat**, toutes les flags restent `false`.
+
+### Fichiers créés / modifiés
+- **Base** : `supabase/migrations/0001_phase1.sql` (appliquée via API Management, HTTP 201), `supabase/seed.sql`.
+- **Serveur** : `src/lib/auth/session.ts`, `src/lib/audit/server.ts`, `src/lib/actions/{auth,settings,users}.action.ts`, `src/lib/validation/{auth,settings}.ts`, `src/lib/supabase/admin.ts`, `src/middleware.ts`, `src/config/env.ts`.
+- **UI** : `src/app/(auth)/login/page.tsx`, `src/app/(dashboard)/{layout,dashboard/page,users/page,settings/page,audit/page}.tsx`, `src/components/layouts/{app-shell,nav-link}.tsx`, `src/components/features/{auth,settings,setup}/*`, `src/components/ui/{button,input,card,badge,alert}.tsx`, `src/styles/globals.css`.
+- **Types/outillage** : `src/types/actions.ts`, `src/types/database.ts` (généré), `scripts/generate-types.mjs`, `package.json`, `tsconfig.json`, `.env.example`.
+- **Tests** : `tests/{security,permissions,validation}.test.ts` (10 tests).
+- **Docs** : `resources/plan_implementation.md`, présent journal.
+
+### Décisions prises
+- Une instance Supabase = un client ; pas de table `organizations` mutualisée.
+- `getUser()` partout côté serveur (jamais `getSession()` pour l’autorisation) ; redirections validées par `isSafeRedirectPath`.
+- Audit : aucune policy `insert` client ; écriture uniquement via `log_audit_event()` (SECURITY DEFINER). Lecture réservée aux admins.
+- Les flags de modules restent tous désactivés tant qu’aucun cas réel n’est validé (`resources/validation_cas_reel.md` vide).
+- Comptes de dev avec rôles distincts, mots de passe générés et stockés uniquement dans `.env.local` (gitignored). Aucune donnée réelle de client.
+- Logo/branding : `Blocks` (lucide) remplace `Sparkles` sur l’écran de connexion, pour rester sur un vocabulaire visuel de modularité sobre.
+- Identité Git configurée **localement** au repo (Moustapha Diallo / ibrahimsorydalein@gmail.com) ; config globale inchangée.
+
+### Bugs / problèmes rencontrés et corrections
+- La clé `sbp_…` du template était un token Management/MCP, pas une clé publishable : récupération des vraies clés via `/v1/projects/{ref}/api-keys`.
+- La clé secrète `sb_secret_…` n’est pas acceptée par Auth Admin : utilisation du JWT legacy `service_role` (`SUPABASE_LEGACY_SERVICE_ROLE_KEY`, serveur uniquement).
+- Endpoint SQL Management attend `{"query": …}` et non `{"sql": …}`.
+- Requête REST de contrôle mal formée (`select` contenant un filtre) corrigée ; aucun impact applicatif.
+- Génération des types : le script CLI nécessitait un login ; `scripts/generate-types.mjs` utilise l’API Management avec le token du projet (prioritaire sur l’environnement, qui contenait un autre token Supabase).
+- Tentative de typage des clients avec les types générés (PostgREST 17.1) : incompatible avec le parseur de requêtes de `@supabase/supabase-js` (`SelectQueryError`). Réverti ; `src/types/database.ts` reste généré et utilisable comme référence. À reprendre lors d’une montée de version alignée.
+- Build : erreurs TS corrigées (signature `form action` en `void`, `FormDataEntryValue | null`, chemin d’accès à la config legacy).
+
+### Patterns / conventions établis
+- Server Actions `verbe.action.ts` avec `'use server'`, validation Zod avant tout accès aux données.
+- Pages protégées par le middleware + garde `requireUser()` dans le layout ; permissions métier revérifiées dans chaque action/page (défense en profondeur).
+- Composants UI locaux avec tokens Tailwind/CSS, `cn()`, mobile-first, focus visible, états vides/erreur/succès.
+- Audit journalisé via RPC, hors portée des policies client.
+
+### Tests / vérifications exécutés
+- `pnpm lint` → OK, aucune erreur.
+- `pnpm build` → OK (9 routes ; avertissement non bloquant : `middleware` déprécié au profit de `proxy`).
+- `pnpm test` → 10/10 tests réussis (avertissement Node `MODULE_TYPELESS_PACKAGE_JSON` non bloquant).
+- `curl` sur le serveur de dev : `/` → 200, `/login` → 200, `/dashboard` anonyme → 307 vers `/login?next=%2Fdashboard`.
+- Connexion REST des 3 comptes de dev → HTTP 200 pour chacun.
+- RLS via REST avec les 3 tokens : admin voit les événements d’audit, manager/operator ne voient rien ; écriture `instance_settings` acceptée pour admin, refusée (0 ligne) pour manager/operator ; insertion directe dans `audit_events` → 403 pour tous ; RPC `log_audit_event` → 204 pour tous ; lectures `profiles` / `module_flags` / `instance_settings` OK pour les 3 rôles. Événements de test supprimés ensuite.
+- `git status` : `.env.local` absent de la liste (ignoré) ; aucun secret trouvé dans les fichiers destinés au commit.
+
+### Non vérifié / points à résoudre
+- [ ] A-001 : renseigner `resources/validation_cas_reel.md` avant tout code produit de module.
+- [ ] Sécurité opérationnelle (`resources/securite.md` §12) : MFA, backups/restauration, propriété des comptes, accès prestataires → **Non vérifié** ; bloque toute mise en production.
+- [ ] Migration du middleware vers `proxy` (Next.js 16) pour supprimer l’avertissement.
+- [ ] Typage des clients Supabase avec des versions compatibles de `supabase-js` / types générés.
+- [ ] Police définitive, primary et densité UI à valider (`resources/design_system.md` §9).
+- [ ] Tests E2E navigateur (Playwright) et CI à mettre en place.
+
