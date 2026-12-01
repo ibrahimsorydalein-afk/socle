@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 
 import { logAudit } from "@/lib/audit/server"
-import { isAppRole, type AppRole } from "@/lib/auth/permissions"
+
 import { requireUser } from "@/lib/auth/session"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
@@ -23,7 +23,7 @@ export async function updateUserRole(
   if (typeof userId !== "string" || !userId.match(/^[0-9a-f-]{36}$/)) {
     return { ok: false, error: "Utilisateur invalide." }
   }
-  if (typeof role !== "string" || !isAppRole(role)) {
+  if (typeof role !== "string" || role.trim().length === 0) {
     return { ok: false, error: "Rôle invalide." }
   }
   if (userId === actor.id) {
@@ -31,9 +31,19 @@ export async function updateUserRole(
   }
 
   const supabase = await createClient()
+
+  // Le rôle doit exister et être actif (source de vérité : table roles).
+  const { data: roleRow } = await supabase
+    .from("roles")
+    .select("key, is_active")
+    .eq("key", role)
+    .eq("is_active", true)
+    .maybeSingle()
+  if (!roleRow) return { ok: false, error: "Rôle invalide ou inactif." }
+
   const { error } = await supabase
     .from("profiles")
-    .update({ role: role as AppRole })
+    .update({ role })
     .eq("id", userId)
 
   if (error) return { ok: false, error: "Mise à jour impossible." }
@@ -92,6 +102,16 @@ export async function updateUserProfile(
   }
 
   const supabase = await createClient()
+
+  // Le rôle doit exister et être actif (source de vérité : table roles).
+  const { data: roleRow } = await supabase
+    .from("roles")
+    .select("key, is_active")
+    .eq("key", role)
+    .eq("is_active", true)
+    .maybeSingle()
+  if (!roleRow) return { ok: false, error: "Rôle invalide ou inactif." }
+
   const { error } = await supabase
     .from("profiles")
     .update({
@@ -116,7 +136,7 @@ export async function updateUserProfile(
 const updateUserProfileSchema = z.object({
   userId: z.string().uuid("Utilisateur invalide"),
   fullName: z.string().trim().min(2, "Nom trop court").max(120),
-  role: z.enum(["admin", "manager", "operator"]),
+  role: z.string().trim().min(1, "Rôle invalide").max(80),
   email: z.string().trim().email("Email invalide").max(255).optional().or(z.literal("")),
   phone: z.string().trim().max(40).optional().or(z.literal("")),
   jobTitle: z.string().trim().max(120).optional().or(z.literal("")),
@@ -128,7 +148,7 @@ const createUserSchema = z.object({
   email: z.string().trim().email("Email invalide").max(255),
   password: z.string().min(8, "Mot de passe trop court").max(128),
   fullName: z.string().trim().min(2, "Nom trop court").max(120),
-  role: z.enum(["admin", "manager", "operator"]),
+  role: z.string().trim().min(1).max(80),
   phone: z.string().trim().max(40).optional(),
   jobTitle: z.string().trim().max(120).optional(),
   department: z.string().trim().max(120).optional(),
@@ -171,6 +191,19 @@ export async function createUser(
   // Le trigger handle_new_user crée le profil (operator par défaut) ;
   // on définit nom + rôle via le client authentifié admin (passe le trigger).
   const supabase = await createClient()
+
+  // Rôle valide + actif (source de vérité : table roles).
+  const { data: roleRow } = await supabase
+    .from("roles")
+    .select("key, is_active")
+    .eq("key", parsed.data.role)
+    .eq("is_active", true)
+    .maybeSingle()
+  if (!roleRow) {
+    await adminClient.auth.admin.deleteUser(created.user.id).catch(() => undefined)
+    return { ok: false, error: "Rôle invalide ou inactif." }
+  }
+
   const { error: profileError } = await supabase
     .from("profiles")
     .update({

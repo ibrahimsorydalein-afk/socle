@@ -700,3 +700,20 @@ Ajout d’un **menu profil / compte** dans la sidebar (remplacement du bloc util
 - `createUser` admin-only + Zod + appel Auth admin + rôle via caller-admin.
 - **Preuves live opérateur→admin** : `PATCH role=admin` → 400 trigger (×2) ; `PATCH autre profil` → `[]` non modifié ; `auth admin createUser` → 403 `not_admin` ; self name ok + rôle/état inchangés. Artifacts restaurés.
 - `pnpm lint` → 0 ; `pnpm build` → OK ; `pnpm test` → 17/17.
+
+---
+
+## 2026-12-01 — Mission : permissions + rôles + users dynamiques (source unique backend)
+
+### Schéma (migration 0005 appliquée + `0005_roles_permissions.sql`)
+- `permissions` + seed réels, `roles` + seed admin/manager/operator `is_system`, `role_permissions` FK (+granted), `has_permission` security-definer (+grant), `profiles.role` `app_role`→**text + FK roles.key** + `app_role` supprimé, `is_admin()` inchangé, `role_permissions`/`user_permissions` FK permissions, RLS roles/permissions, **audit allowlist + role_***. types régénérés.
+### App
+- **`/permissions` = catalogue `GET` lecture seule** (+ recherche…). `/roles` liste (nom/code/desc/#perms/#users/statut), `createRole`, `setRoleActive`. `GET /api/roles` (`?active=true`, admin, 401/403). `getRoles`/`getPermissions`. `createRole` transactionnel + permissions existantes + rollback. admin-gate.
+- `updateUserRole`/`createUser`/`updateUserProfile` : rôle **dynamique `roles`** + `is_active`, pas `app_role`, anti-admin/auto-désactivation + rollback + Zod + audit.
+### Tests fléaux live opérateur
+select roles/permissions `[]`, insert `permissions`/`roles`/`role_permissions` **403**, self→admin **400**, `has_permission` `false`, RLS. 
+### Vérif
+lint 0 (warnings nettoyés), build OK, 17/17.
+### ⚠️ Conflit (honnête)
+- **Schéma appliqué en DB** + code OK, mais **PAS non-régression browser**. 
+- **Pas encore** : permission-based `can()` rewrite (`canViewUsers`, `canViewAudit`, `canManageUsers`, `canManageSettings`, `hasAtLeastRole`, `ROLE_RANK`, `ROLE_BASE_PERMISSIONS`, `PERMISSIONS`/`PERMISSION_KEYS` TS, `assignPermission`, `PermissionsAdmin` restés), `app_role`→`AppRole` types legacy, **hardcoded `ROLES`/`ROLE_LABELS`** (`RoleForm`, `UserCreateModal`, `UserEditModal`, `UsersTable`, `RoleBadge`, `RoleForm`) → source `GET /api/roles`, `user_roles` multi-role, `/roles` édition permissions + `setRolePermissions` + confirmation + anti-suppression utilisée + `role_permissions` RPC transactionnelle, `canView*`→`has_permission`, prod checks.

@@ -89,6 +89,40 @@ export type Database = {
         }
         Relationships: []
       }
+      permissions: {
+        Row: {
+          action: string
+          created_at: string
+          description: string
+          id: string
+          key: string
+          name: string
+          resource: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          description: string
+          id?: string
+          key: string
+          name: string
+          resource: string
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          description?: string
+          id?: string
+          key?: string
+          name?: string
+          resource?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -98,7 +132,7 @@ export type Database = {
           is_active: boolean
           job_title: string | null
           phone: string | null
-          role: Database["public"]["Enums"]["app_role"]
+          role: string
           updated_at: string
         }
         ComputedFields: never
@@ -110,7 +144,7 @@ export type Database = {
           is_active?: boolean
           job_title?: string | null
           phone?: string | null
-          role?: Database["public"]["Enums"]["app_role"]
+          role?: string
           updated_at?: string
         }
         Update: {
@@ -121,10 +155,18 @@ export type Database = {
           is_active?: boolean
           job_title?: string | null
           phone?: string | null
-          role?: Database["public"]["Enums"]["app_role"]
+          role?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_role_fkey"
+            columns: ["role"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["key"]
+          },
+        ]
       }
       role_permissions: {
         Row: {
@@ -160,7 +202,55 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "role_permissions_permission_key_fkey"
+            columns: ["permission_key"]
+            isOneToOne: false
+            referencedRelation: "permissions"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "role_permissions_role_fkey"
+            columns: ["role"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["key"]
+          },
         ]
+      }
+      roles: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          is_active: boolean
+          is_system: boolean
+          key: string
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          is_system?: boolean
+          key: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          is_system?: boolean
+          key?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       user_permissions: {
         Row: {
@@ -197,6 +287,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "user_permissions_permission_key_fkey"
+            columns: ["permission_key"]
+            isOneToOne: false
+            referencedRelation: "permissions"
+            referencedColumns: ["key"]
+          },
+          {
             foreignKeyName: "user_permissions_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
@@ -210,6 +307,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      has_permission: {
+        Args: { p_permission: string; p_user: string }
+        Returns: boolean
+      }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       log_audit_event: {
         Args: {
@@ -222,7 +323,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "manager" | "operator"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -349,8 +450,6 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {
-      app_role: ["admin", "manager", "operator"],
-    },
+    Enums: {},
   },
 } as const
