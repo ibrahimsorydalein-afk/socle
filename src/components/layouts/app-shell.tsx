@@ -2,9 +2,9 @@ import Link from "next/link"
 import { Blocks, LogOut } from "lucide-react"
 
 import { NavLink, type NavIcon } from "@/components/layouts/nav-link"
-import { Badge } from "@/components/ui/badge"
+import { UserMenu } from "@/components/layouts/user-menu"
 import { Button } from "@/components/ui/button"
-import { ROLE_LABELS, canViewAudit, canViewUsers } from "@/lib/auth/permissions"
+import { canViewAudit, canViewUsers } from "@/lib/auth/permissions"
 import { signOut } from "@/lib/actions/auth.action"
 import type { CurrentUser } from "@/lib/auth/session"
 
@@ -28,8 +28,6 @@ export function AppShell({
       (item.href !== "/audit" || canViewAudit(user.role))
   )
 
-  const initials = (user.fullName || user.email).slice(0, 2).toUpperCase()
-
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
       {/* Sidebar — desktop */}
@@ -51,22 +49,11 @@ export function AppShell({
         </nav>
 
         <div className="hidden border-t border-border p-4 lg:mt-auto lg:block">
-          <div className="mb-3 flex items-center gap-2">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
-              {initials}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{user.fullName || "Utilisateur"}</p>
-              <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-            </div>
-          </div>
-          <Badge variant="primary">{ROLE_LABELS[user.role]}</Badge>
-          <form action={signOut} className="mt-3">
-            <Button type="submit" variant="ghost" size="sm" className="w-full justify-start">
-              <LogOut className="size-4" aria-hidden />
-              Se déconnecter
-            </Button>
-          </form>
+          <UserMenu
+            userName={user.fullName || "Utilisateur"}
+            userEmail={user.email}
+            role={user.role}
+          />
         </div>
       </aside>
 
