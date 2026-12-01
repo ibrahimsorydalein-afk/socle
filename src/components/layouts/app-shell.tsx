@@ -15,16 +15,6 @@ const NAV: { href: string; label: string; icon: NavIcon }[] = [
   { href: "/audit", label: "Audit", icon: "audit" },
 ]
 
-function NavList({ items }: { items: { href: string; label: string; icon: NavIcon }[] }) {
-  return (
-    <nav aria-label="Navigation principale" className="flex gap-1">
-      {items.map((item) => (
-        <NavLink key={item.href} {...item} />
-      ))}
-    </nav>
-  )
-}
-
 export function AppShell({
   user,
   children,
@@ -54,11 +44,10 @@ export function AppShell({
           </div>
         </div>
 
-        <nav
-          aria-label="Navigation principale"
-          className="flex flex-1 flex-col gap-1 lg:mt-4 lg:overflow-visible"
-        >
-          <NavList items={navigation} />
+        <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-1 lg:mt-4">
+          {navigation.map((item) => (
+            <NavLink key={item.href} {...item} />
+          ))}
         </nav>
 
         <div className="hidden border-t border-border p-4 lg:mt-auto lg:block">
@@ -91,7 +80,11 @@ export function AppShell({
             <span className="font-semibold">Socle</span>
           </Link>
           <div className="min-w-0 flex-1 overflow-x-auto">
-            <NavList items={navigation} />
+            <nav aria-label="Navigation principale" className="flex gap-1">
+              {navigation.map((item) => (
+                <NavLink key={item.href} {...item} />
+              ))}
+            </nav>
           </div>
           <form action={signOut}>
             <Button
