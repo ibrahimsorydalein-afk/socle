@@ -21,6 +21,7 @@ const NAV: NavEntry[] = [
   { href: "/settings", label: "Paramètres", icon: "settings", category: "Administration" },
   { href: "/audit", label: "Audit", icon: "audit", category: "Administration" },
   { href: "/permissions", label: "Permissions", icon: "permissions", category: "Configuration" },
+  { href: "/roles", label: "Gestion des rôles", icon: "roles", category: "Configuration" },
 ]
 
 const CATEGORY_ORDER = [
@@ -51,7 +52,8 @@ export function AppShell({
     (item) =>
       (item.href !== "/users" || canViewUsers(user.role)) &&
       (item.href !== "/audit" || canViewAudit(user.role)) &&
-      (item.href !== "/permissions" || canManageUsers(user.role))
+      (item.href !== "/permissions" || canManageUsers(user.role)) &&
+      (item.href !== "/roles" || canManageUsers(user.role))
   )
 
   const groupedNavigation = CATEGORY_ORDER.map((category) => ({

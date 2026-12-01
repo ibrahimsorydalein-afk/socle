@@ -15,7 +15,7 @@ export const userPermissionSchema = z.object({
 })
 
 export const rolePermissionSchema = z.object({
-  role: z.enum(["admin", "manager", "operator"]),
+  role: z.string().trim().min(1, "Rôle invalide").max(80),
   permissionKey: permissionKeySchema,
   granted: grantedSchema,
 })

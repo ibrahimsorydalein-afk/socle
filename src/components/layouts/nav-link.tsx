@@ -2,12 +2,12 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { KeyRound, LayoutDashboard, ScrollText, Settings, Users } from "lucide-react"
+import { KeyRound, LayoutDashboard, ScrollText, Settings, ShieldCheck, Users } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-export type NavIcon = "dashboard" | "users" | "settings" | "audit" | "permissions"
+export type NavIcon = "dashboard" | "users" | "settings" | "audit" | "permissions" | "roles"
 export type NavTone = "light" | "dark"
 
 const ICONS: Record<NavIcon, LucideIcon> = {
@@ -16,6 +16,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   settings: Settings,
   audit: ScrollText,
   permissions: KeyRound,
+  roles: ShieldCheck,
 }
 
 type NavLinkProps = {
