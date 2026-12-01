@@ -8,14 +8,13 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Alert } from "@/components/ui/alert"
 import { createUser } from "@/lib/actions/users.action"
-import { ROLE_LABELS, type AppRole } from "@/lib/auth/permissions"
+import { useRoles, ROLE_LABEL } from "@/lib/auth/use-roles"
 import { MODAL_BACKDROP_CLASS, MODAL_POPUP_CLASS } from "@/components/ui/dialog-styles"
-
-const ROLES: AppRole[] = ["admin", "manager", "operator"]
 
 export function UserCreateModal() {
   const [open, setOpen] = useState(false)
   const [state, formAction, pending] = useActionState(createUser, undefined)
+  const { roles, loading, error } = useRoles(true)
 
   useEffect(() => {
     if (state?.ok) {
@@ -63,9 +62,12 @@ export function UserCreateModal() {
                       defaultValue="operator"
                       className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      {ROLES.map((role) => (
-                        <option key={role} value={role}>{ROLE_LABELS[role]}</option>
+                      {roles.map((role) => (
+                        <option key={role.key} value={role.key}>{ROLE_LABEL(roles, role.key)}</option>
                       ))}
+                      {loading && <option disabled>Chargement…</option>}
+                      {error && <option disabled>Erreur de chargement</option>}
+                      {!loading && !error && roles.length === 0 && <option disabled>Aucun rôle actif</option>}
                     </select>
                   </div>
                   <div className="space-y-2">

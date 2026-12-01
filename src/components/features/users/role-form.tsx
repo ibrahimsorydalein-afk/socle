@@ -4,11 +4,10 @@ import { useActionState } from "react"
 import { LoaderCircle } from "lucide-react"
 
 import { updateUserRole } from "@/lib/actions/users.action"
-import { ROLE_LABELS, type AppRole } from "@/lib/auth/permissions"
+import { type AppRole } from "@/lib/auth/permissions"
+import { useRoles, ROLE_LABEL } from "@/lib/auth/use-roles"
 import { Alert } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-
-const ROLES: AppRole[] = ["admin", "manager", "operator"]
 
 type RoleFormProps = {
   userId: string
@@ -18,6 +17,7 @@ type RoleFormProps = {
 
 export function RoleForm({ userId, userName, currentRole }: RoleFormProps) {
   const [state, formAction, pending] = useActionState(updateUserRole, undefined)
+  const { roles } = useRoles(true)
 
   return (
     <form action={formAction} className="flex flex-wrap items-center gap-2">
@@ -31,9 +31,9 @@ export function RoleForm({ userId, userName, currentRole }: RoleFormProps) {
         defaultValue={currentRole}
         className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto sm:min-w-36"
       >
-        {ROLES.map((role) => (
-          <option key={role} value={role}>
-            {ROLE_LABELS[role]}
+        {roles.map((role) => (
+          <option key={role.key} value={role.key}>
+            {ROLE_LABEL(roles, role.key)}
           </option>
         ))}
       </select>

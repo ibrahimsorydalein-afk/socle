@@ -49,6 +49,7 @@ type UsersTableProps = {
   pageCount: number
   filters: TableFilters
   filtersActive: boolean
+  roles?: { key: string; name: string }[]
   pending?: boolean
   onFiltersChange: (filters: TableFilters) => void
   onApplyFilters: () => void
@@ -68,7 +69,7 @@ const helper = createColumnHelper<typeof features, UserRow>()
 
 function RoleBadge({ role }: { role: AppRole }) {
   const variant = role === "admin" ? "primary" : role === "manager" ? "warning" : "success"
-  return <Badge variant={variant}>{ROLE_LABELS[role]}</Badge>
+  return <Badge variant={variant}>{ROLE_LABELS[role] ?? role}</Badge>
 }
 
 function StatusBadge({ status }: { status: UserRow["status"] }) {
@@ -89,6 +90,7 @@ export function UsersTable({
   pageCount,
   filters,
   filtersActive,
+  roles,
   pending,
   onFiltersChange,
   onApplyFilters,
@@ -176,9 +178,13 @@ export function UsersTable({
           aria-label="Filtrer par rôle"
         >
           <option value="all">Tous les rôles</option>
-          <option value="admin">{ROLE_LABELS.admin}</option>
-          <option value="manager">{ROLE_LABELS.manager}</option>
-          <option value="operator">{ROLE_LABELS.operator}</option>
+          {(roles ?? [
+            { key: "admin", name: ROLE_LABELS.admin },
+            { key: "manager", name: ROLE_LABELS.manager },
+            { key: "operator", name: ROLE_LABELS.operator },
+          ]).map((r) => (
+            <option key={r.key} value={r.key}>{r.name}</option>
+          ))}
         </select>
         <select
           value={filters.status}

@@ -6,6 +6,7 @@ import { UsersTable, type TableFilters, type UserRow } from "@/components/featur
 import { UserEditModal } from "@/components/features/users/user-edit-modal"
 import { UserDetailModal } from "@/components/features/users/user-detail-modal"
 import { getUsersPage } from "@/lib/actions/users.action"
+import { useRoles } from "@/lib/auth/use-roles"
 
 const EMPTY_FILTERS: TableFilters = { q: "", role: "all", status: "all" }
 
@@ -20,6 +21,7 @@ export function UsersBoard() {
   const [pageSize, setPageSize] = useState(10)
   const [data, setData] = useState<{ rows: UserRow[]; total: number }>({ rows: [], total: 0 })
   const [pending, startTransition] = useTransition()
+  const { roles } = useRoles(true)
 
   const load = useCallback((params: { applied: TableFilters; page: number; size: number }) => {
     startTransition(async () => {
@@ -63,6 +65,7 @@ export function UsersBoard() {
         pageSize={pageSize}
         pageCount={pageCount}
         filters={filters}
+        roles={roles}
         filtersActive={filtersActive}
         pending={pending}
         onFiltersChange={setFilters}

@@ -10,9 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Alert } from "@/components/ui/alert"
 import { updateUserProfile } from "@/lib/actions/users.action"
-import { ROLE_LABELS, type AppRole } from "@/lib/auth/permissions"
-
-const ROLES: AppRole[] = ["admin", "manager", "operator"]
+import { useRoles, ROLE_LABEL } from "@/lib/auth/use-roles"
 
 export function UserEditModal({
   open,
@@ -24,6 +22,7 @@ export function UserEditModal({
   user: UserRow
 }) {
   const [state, formAction, pending] = useActionState(updateUserProfile, undefined)
+  const { roles, loading, error } = useRoles(true)
 
   useEffect(() => {
     if (state?.ok) onOpenChange(false)
@@ -63,9 +62,12 @@ export function UserEditModal({
                   defaultValue={user.role}
                   className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  {ROLES.map((role) => (
-                    <option key={role} value={role}>{ROLE_LABELS[role]}</option>
+                  {roles.map((role) => (
+                    <option key={role.key} value={role.key}>{ROLE_LABEL(roles, role.key)}</option>
                   ))}
+                  {loading && <option disabled>Chargement…</option>}
+                  {error && <option disabled>Erreur de chargement</option>}
+                  {!loading && !error && roles.length === 0 && <option disabled>Aucun rôle actif</option>}
                 </select>
               </div>
 
