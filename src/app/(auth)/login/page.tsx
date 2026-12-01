@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation"
-import { Blocks, ShieldCheck } from "lucide-react"
+import { Blocks, ScrollText, ShieldCheck } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 
 import { LoginForm } from "@/components/features/auth/login-form"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -9,6 +10,12 @@ import { isSupabaseConfigured } from "@/lib/supabase/config"
 type PageProps = {
   searchParams: Promise<{ next?: string }>
 }
+
+const FEATURES: { icon: LucideIcon; label: string }[] = [
+  { icon: Blocks, label: "Des modules A / B / C" },
+  { icon: ShieldCheck, label: "Des rôles et permissions" },
+  { icon: ScrollText, label: "Une traçabilité des actions" },
+]
 
 export default async function LoginPage({ searchParams }: PageProps) {
   const { next } = await searchParams
@@ -38,6 +45,19 @@ export default async function LoginPage({ searchParams }: PageProps) {
             Documents, validations, registres et audit sur un socle commun. Vos données restent
             isolées, chaque action importante laisse une trace.
           </p>
+          <ul className="space-y-3">
+            {FEATURES.map((feature) => (
+              <li
+                key={feature.label}
+                className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-sm"
+              >
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                  <feature.icon className="size-4" aria-hidden />
+                </span>
+                <span className="text-sm font-medium">{feature.label}</span>
+              </li>
+            ))}
+          </ul>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <ShieldCheck className="size-4 text-primary" aria-hidden />
             Accès sécurisé — authentification requise

@@ -3,7 +3,7 @@ import { ArrowRight, CircleCheck, Clock3, Layers3, ShieldCheck } from "lucide-re
 
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ROLE_LABELS, canViewAudit } from "@/lib/auth/permissions"
+import { canViewAudit } from "@/lib/auth/permissions"
 import { requireUser } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 
@@ -37,7 +37,7 @@ export default async function DashboardPage() {
     <div className="space-y-8">
       <header className="space-y-2">
         <p className="text-sm font-medium text-primary">Espace connecté</p>
-        <h1 className="text-3xl font-semibold tracking-tight">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance">
           Bonjour {user.fullName || user.email.split("@")[0]}
         </h1>
         <p className="text-muted-foreground">
@@ -45,14 +45,14 @@ export default async function DashboardPage() {
         </p>
       </header>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Indicateurs clés" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Identité</CardDescription>
+            <CardDescription>Instance</CardDescription>
             <CardTitle className="text-xl">{settings?.instance_name ?? "Socle"}</CardTitle>
           </CardHeader>
-          <CardContent>
-            <Badge variant="primary">{ROLE_LABELS[user.role]}</Badge>
+          <CardContent className="pt-0">
+            <p className="text-sm text-muted-foreground">Configuration de cette instance</p>
           </CardContent>
         </Card>
         <Card>
@@ -60,20 +60,22 @@ export default async function DashboardPage() {
             <CardDescription>Modules actifs</CardDescription>
             <CardTitle className="text-xl">{enabledCount}</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            sur {flags?.length ?? 0} modules disponibles
+          <CardContent className="pt-0">
+            <p className="text-sm text-muted-foreground">sur {flags?.length ?? 0} modules disponibles</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Sécurité</CardDescription>
             <CardTitle className="flex items-center gap-2 text-xl">
-              <ShieldCheck className="size-5 text-success" aria-hidden />
+              <span className="flex size-8 items-center justify-center rounded-md bg-success/10 text-success">
+                <ShieldCheck className="size-4" aria-hidden />
+              </span>
               Active
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            Session vérifiée côté serveur
+          <CardContent className="pt-0">
+            <p className="text-sm text-muted-foreground">Session vérifiée côté serveur</p>
           </CardContent>
         </Card>
         <Card>
@@ -81,7 +83,9 @@ export default async function DashboardPage() {
             <CardDescription>Langue</CardDescription>
             <CardTitle className="text-xl">{settings?.locale ?? "fr-GN"}</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">Locale de l’instance</CardContent>
+          <CardContent className="pt-0">
+            <p className="text-sm text-muted-foreground">Locale de l’instance</p>
+          </CardContent>
         </Card>
       </section>
 

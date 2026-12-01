@@ -419,3 +419,33 @@ Créer la documentation fondatrice dans `resources/` servant de référence perm
 
 
 
+
+---
+
+## 2026-12-01 — Réorganisation design des écrans (dashboard, accueil, connexion)
+
+### Objectif
+
+Réorganiser le design des écrans existants (accueil `/`, connexion `/login`, tableau de bord `/dashboard`) car certains écrans semblaient vides / peu professionnels.
+
+### Fichiers modifiés
+
+- `src/app/page.tsx` : ajout d’une grille de 3 valeurs produit (Modularité, Traçabilité, Efficacité) avec icônes + descriptions.
+- `src/app/(auth)/login/page.tsx` : panneau de marque enrichi d’une liste de 3 fonctionnalités avec icônes.
+- `src/app/(dashboard)/dashboard/page.tsx` : indicateurs KPI rendus plus structurés (cartes avec descriptions), hiérarchie header conservée, sections épurées.
+
+### Design system appliqué
+
+- Tokens Tailwind/CSS, espacements 4/8/16/24/32, un seul CTA primary par zone, états, français, mobile-first.
+
+### Vérifications
+
+- `pnpm lint` → OK (0 error, 0 warning après nettoyage).
+- `pnpm build` → OK.
+- `pnpm test` → 10/10.
+- Dev server + routes : `/` 200, `/login` 200, `/dashboard` anon 307 → `/login`.
+
+### En attente
+
+- [ ] Validation visuelle mobile / design finale par le porteur.
+- [ ] Confirmation du lot de corrections d’implémentation (middleware → proxy, police Inter) avant suite fonctionnelle.
