@@ -100,10 +100,20 @@ function SortHeader({ label, onToggle }: { label: string; onToggle: () => void }
 
 export function UsersTable({ users, onView, onEdit }: UsersTableProps) {
   const [sorting, setSorting] = useState<SortingState>([])
-  const [globalFilter, setGlobalFilter] = useState("")
-  const [roleFilter, setRoleFilter] = useState("all")
-  const [statusFilter, setStatusFilter] = useState("all")
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+
+  // Filtres : saisie brouillon + appliqués explicitement (bouton Filtrer / Nettoyer).
+  const [draft, setDraft] = useState({ q: "", role: "all", status: "all" })
+  const [applied, setApplied] = useState({ q: "", role: "all", status: "all" })
+
+  const applyFilters = () => setApplied({ ...draft })
+  const clearFilters = () => {
+    const empty = { q: "", role: "all", status: "all" }
+    setDraft(empty)
+    setApplied(empty)
+  }
+  const filtersActive =
+    applied.q !== "" || applied.role !== "all" || applied.status !== "all"
 
   const columns = helper.columns([
     helper.accessor("name", {
@@ -193,15 +203,14 @@ export function UsersTable({ users, onView, onEdit }: UsersTableProps) {
     data: users,
     state: {
       sorting,
-      globalFilter,
+      globalFilter: applied.q,
       columnFilters: [
         ...columnFilters,
-        ...(roleFilter !== "all" ? [{ id: "role", value: roleFilter }] : []),
-        ...(statusFilter !== "all" ? [{ id: "status", value: statusFilter }] : []),
+        ...(applied.role !== "all" ? [{ id: "role", value: applied.role }] : []),
+        ...(applied.status !== "all" ? [{ id: "status", value: applied.status }] : []),
       ],
     },
     onSortingChange: setSorting,
-    onGlobalFilterChange: setGlobalFilter,
     onColumnFiltersChange: setColumnFilters,
     globalFilterFn: (row, _columnId, filterValue) => {
       const user = row.original
@@ -224,15 +233,15 @@ export function UsersTable({ users, onView, onEdit }: UsersTableProps) {
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
             placeholder="Rechercher un utilisateur..."
-            value={globalFilter}
-            onChange={(event) => setGlobalFilter(event.target.value)}
+            value={draft.q}
+            onChange={(event) => setDraft((d) => ({ ...d, q: event.target.value }))}
             className="pl-10"
             aria-label="Rechercher un utilisateur"
           />
         </div>
         <select
-          value={roleFilter}
-          onChange={(event) => setRoleFilter(event.target.value)}
+          value={draft.role}
+          onChange={(event) => setDraft((d) => ({ ...d, role: event.target.value }))}
           className="h-11 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Filtrer par rôle"
         >
@@ -242,8 +251,8 @@ export function UsersTable({ users, onView, onEdit }: UsersTableProps) {
           <option value="operator">{ROLE_LABELS.operator}</option>
         </select>
         <select
-          value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value)}
+          value={draft.status}
+          onChange={(event) => setDraft((d) => ({ ...d, status: event.target.value }))}
           className="h-11 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Filtrer par statut"
         >
@@ -251,21 +260,19 @@ export function UsersTable({ users, onView, onEdit }: UsersTableProps) {
           <option value="active">Actifs</option>
           <option value="inactive">Désactivés</option>
         </select>
-        {(globalFilter !== "" || roleFilter !== "all" || statusFilter !== "all") && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="min-h-11"
-            onClick={() => {
-              setGlobalFilter("")
-              setRoleFilter("all")
-              setStatusFilter("all")
-            }}
-          >
-            Nettoyer les filtres
-          </Button>
-        )}
+        <Button type="button" variant="secondary" size="sm" className="min-h-11" onClick={applyFilters}>
+          Filtrer
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="min-h-11"
+          onClick={clearFilters}
+          disabled={!filtersActive && draft.q === "" && draft.role === "all" && draft.status === "all"}
+        >
+          Nettoyer les filtres
+        </Button>
       </div>
 
       <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">

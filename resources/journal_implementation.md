@@ -661,3 +661,8 @@ Ajout d’un **menu profil / compte** dans la sidebar (remplacement du bloc util
 ### Vérifications
 
 - `pnpm lint` → 0 ; `pnpm build` → OK ; `pnpm test` → 17/17.
+
+## 2026-12-01 — Filtres explicites : bouton Filtrer + Nettoyer
+
+- `UsersTable` : filtres en saisie **brouillon** + **appliqués explicitement** ; bouton **« Filtrer »** (appliquer) + bouton **« Nettoyer les filtres »** (contraire, reset + désactivé si rien à nettoyer). Plus de filtrage live. Multi-critères combinés. Seul tableau bouge.
+- `pnpm lint` → 0 ; `pnpm build` → OK ; `pnpm test` → 17/17.
