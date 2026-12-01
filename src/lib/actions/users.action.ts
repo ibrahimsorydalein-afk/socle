@@ -52,66 +52,77 @@ export async function updateUserProfile(
   const actor = await requireUser()
   if (actor.role !== "admin") return { ok: false, error: "Accès refusé." }
 
-  const userId = formData.get("userId")
-  const fullName = formData.get("fullName")
-  const role = formData.get("role")
   const isActiveRaw = formData.get("isActive")
-
-  if (typeof userId !== "string" || !userId.match(/^[0-9a-f-]{36}$/)) {
-    return { ok: false, error: "Utilisateur invalide." }
-  }
-  if (typeof fullName !== "string" || fullName.trim().length < 2 || fullName.trim().length > 120) {
-    return { ok: false, error: "Nom invalide." }
-  }
-  if (typeof role !== "string" || !isAppRole(role)) {
-    return { ok: false, error: "Rôle invalide." }
-  }
-
   const isActive = isActiveRaw === "true" || isActiveRaw === "on" || isActiveRaw === "1"
 
-  // Protéger la dernière administration et l’auto-désactivation.
+  // Validation Zod stricte de toutes les entrées.
+  const parsed = updateUserProfileSchema.safeParse({
+    userId: formData.get("userId"),
+    fullName: formData.get("fullName"),
+    role: formData.get("role"),
+    email: formData.get("email") ?? "",
+    phone: formData.get("phone") ?? "",
+    jobTitle: formData.get("jobTitle") ?? "",
+    department: formData.get("department") ?? "",
+    isActive,
+  })
+
+  if (!parsed.success) {
+    const first = parsed.error.issues[0]?.message
+    return { ok: false, error: first || "Valeurs invalides." }
+  }
+
+  const { userId, fullName, role, email, phone, jobTitle, department } = parsed.data
+
+  // Anti-élévation : protéger l’administration et l’auto-désactivation.
   if (userId === actor.id && role !== "admin") {
     return { ok: false, error: "Vous ne pouvez pas vous retirer le rôle administrateur." }
   }
-  if (userId === actor.id && !isActive) {
+  if (userId === actor.id && !parsed.data.isActive) {
     return { ok: false, error: "Vous ne pouvez pas vous désactiver vous-même." }
   }
 
   // Email (auth) + profil (nom/rôle/état). Modification concerne tout.
-  const emailRaw = formData.get("email")
-  if (typeof emailRaw === "string" && emailRaw.trim()) {
+  if (email && email.trim()) {
     const adminClient = createAdminClient()
     const { error: emailError } = await adminClient.auth.admin.updateUserById(userId, {
-      email: emailRaw.trim(),
+      email: email.trim(),
     })
     if (emailError) return { ok: false, error: "Mise à jour de l’email impossible." }
   }
-
-  const phoneRaw = formData.get("phone")
-  const jobTitleRaw = formData.get("jobTitle")
-  const departmentRaw = formData.get("department")
 
   const supabase = await createClient()
   const { error } = await supabase
     .from("profiles")
     .update({
       full_name: fullName.trim(),
-      role: role as AppRole,
-      is_active: isActive,
-      phone: typeof phoneRaw === "string" && phoneRaw.trim() ? phoneRaw.trim() : null,
-      job_title: typeof jobTitleRaw === "string" && jobTitleRaw.trim() ? jobTitleRaw.trim() : null,
-      department: typeof departmentRaw === "string" && departmentRaw.trim() ? departmentRaw.trim() : null,
+      role,
+      is_active: parsed.data.isActive,
+      phone: phone ? phone.trim() : null,
+      job_title: jobTitle ? jobTitle.trim() : null,
+      department: department ? department.trim() : null,
     })
     .eq("id", userId)
 
   if (error) return { ok: false, error: "Mise à jour impossible." }
 
-  await logAudit("update", "profiles", userId, { role, is_active: isActive })
+  await logAudit("update", "profiles", userId, { role, is_active: parsed.data.isActive })
   revalidatePath("/users")
   revalidatePath(`/users/${userId}`)
   return { ok: true, message: "Utilisateur mis à jour." }
 }
 
+
+const updateUserProfileSchema = z.object({
+  userId: z.string().uuid("Utilisateur invalide"),
+  fullName: z.string().trim().min(2, "Nom trop court").max(120),
+  role: z.enum(["admin", "manager", "operator"]),
+  email: z.string().trim().email("Email invalide").max(255).optional().or(z.literal("")),
+  phone: z.string().trim().max(40).optional().or(z.literal("")),
+  jobTitle: z.string().trim().max(120).optional().or(z.literal("")),
+  department: z.string().trim().max(120).optional().or(z.literal("")),
+  isActive: z.boolean(),
+})
 
 const createUserSchema = z.object({
   email: z.string().trim().email("Email invalide").max(255),

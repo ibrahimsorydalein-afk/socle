@@ -692,3 +692,11 @@ Ajout d’un **menu profil / compte** dans la sidebar (remplacement du bloc util
 ### Emplacement création
 
 - Avant : `UsersBoard` `flex justify-end` + `space-y-4`. Après : `/users` header. Pas de décalage.
+
+## 2026-12-01 — Sécurité : anti-élévation admin + Zod `updateUserProfile`
+
+- `updateUserProfile` → **Zod `updateUserProfileSchema`** (userId uuid, nom, rôle enum, email validé, tel/poste/dept, isActive bool), `formData ?? ""`.
+- admin-only + `requireUser` + `is_admin()` RLS + `guard_profile_privileged_fields` trigger + anti auto-admin + anti auto-désactivation + anti-cible + email service admin + audit.
+- `createUser` admin-only + Zod + appel Auth admin + rôle via caller-admin.
+- **Preuves live opérateur→admin** : `PATCH role=admin` → 400 trigger (×2) ; `PATCH autre profil` → `[]` non modifié ; `auth admin createUser` → 403 `not_admin` ; self name ok + rôle/état inchangés. Artifacts restaurés.
+- `pnpm lint` → 0 ; `pnpm build` → OK ; `pnpm test` → 17/17.
