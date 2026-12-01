@@ -51,7 +51,7 @@ export default async function UsersPage({ searchParams }: PageProps) {
   const [{ data: profiles }, { data: authUsers }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("id, full_name, role, is_active, created_at")
+      .select("id, full_name, role, is_active, created_at, phone, job_title, department")
       .order("created_at", { ascending: true }),
     admin.auth.admin.listUsers(),
   ])
@@ -70,6 +70,9 @@ export default async function UsersPage({ searchParams }: PageProps) {
       new Date(profile.created_at)
     ),
     lastActivity: undefined,
+    phone: profile.phone ?? undefined,
+    jobTitle: profile.job_title ?? undefined,
+    department: profile.department ?? undefined,
   }))
 
   // Filtrage côté serveur (backend) — scalable pour la perf.

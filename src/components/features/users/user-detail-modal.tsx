@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Eye } from "lucide-react"
 import { Dialog } from "@base-ui/react/dialog"
+import { MODAL_BACKDROP_CLASS, MODAL_POPUP_CLASS } from "@/components/ui/dialog-styles"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -40,8 +41,8 @@ function UserDetailModal({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/20" />
-        <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-card p-6 shadow-xl">
+        <Dialog.Backdrop className={MODAL_BACKDROP_CLASS} />
+        <Dialog.Popup className={MODAL_POPUP_CLASS}>
           <Dialog.Title className="text-lg font-semibold">Fiche utilisateur</Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-muted-foreground">
             Toutes les informations du compte.

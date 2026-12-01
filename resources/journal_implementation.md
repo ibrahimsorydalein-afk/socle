@@ -606,3 +606,35 @@ Ajout d’un **menu profil / compte** dans la sidebar (remplacement du bloc util
 
 - Validation visuelle (rich tables, modals, backend filters, navy, no-nesting, no-identifier).
 - Décision `/users` classic server + `DataTable` generic vs `UsersTable` pour aligner style riche + backend manuel.
+
+---
+
+## 2026-12-01 — Fiche utilisateur complète + animations + création
+
+### Demande porteur
+
+- Création utilisateur plus complète : **téléphone** etc. ; **icône** sur le bouton de création ; **meilleur emplacement** ; **animations** pro.
+- (rappel) pas d’identifiant affiché.
+
+### Migration
+
+- `0004_profiles_contact.sql` : `profiles` + `phone`, `job_title`, `department` (optionnels, admin). Appliquée + types régénérés.
+
+### Fichiers
+
+- `users.action.ts` : `createUser` + `updateUserProfile` étendus (phone/jobTitle/department), **email éditable** (`auth.admin.updateUserById`), admin-only, Zod, garde admin/auto-désactivation.
+- `UserRow` + `/users` : nouveaux champs.
+- `user-edit-modal.tsx`, `user-detail-modal.tsx`, `user-create-modal.tsx` : champs complets.
+- `user-create-modal.tsx` : **`<UserPlus>`** + emplacement + classes d’animation.
+- `dialog-styles.ts` (nouveau) : `MODAL_BACKDROP_CLASS` + `MODAL_POPUP_CLASS`/`MODAL_POPUP_SM_CLASS` (Base UI `data-starting-style`/`data-ending-style` + `transition` + tw-animate-css).
+- `permission-modal.tsx`, `user-edit-modal`, `user-detail-modal`, `user-create-modal` : animations.
+- `button.tsx` : `transition-all` + `active:scale-[0.98]`.
+
+### Sécurité
+
+- Champs contact optionnels non sensibles ; RLS inchangée ; garde privilège inchangée ; admin-only ; Zod.
+- **Note RH** : `profiles_select_authenticated` expose les profils (incl. `phone`/`job_title`/`department`) aux authentifiés de l’instance. Restriction par rôle RH/admin à étudier (docs projet exigent protection infos personnelles RH) — **non appliquée** ici. Ne pas exposer dans UI non-admin.
+
+### Vérifications
+
+- `pnpm lint` → 0 ; `pnpm build` → OK ; `pnpm test` → 17/17 ; `pnpm types:supabase` OK.

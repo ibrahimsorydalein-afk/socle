@@ -48,6 +48,9 @@ export type UserRow = {
   status: "active" | "inactive"
   createdAt: string
   lastActivity?: string
+  phone?: string
+  jobTitle?: string
+  department?: string
 }
 
 type UsersTableProps = {

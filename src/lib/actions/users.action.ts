@@ -87,6 +87,10 @@ export async function updateUserProfile(
     if (emailError) return { ok: false, error: "Mise à jour de l’email impossible." }
   }
 
+  const phoneRaw = formData.get("phone")
+  const jobTitleRaw = formData.get("jobTitle")
+  const departmentRaw = formData.get("department")
+
   const supabase = await createClient()
   const { error } = await supabase
     .from("profiles")
@@ -94,6 +98,9 @@ export async function updateUserProfile(
       full_name: fullName.trim(),
       role: role as AppRole,
       is_active: isActive,
+      phone: typeof phoneRaw === "string" && phoneRaw.trim() ? phoneRaw.trim() : null,
+      job_title: typeof jobTitleRaw === "string" && jobTitleRaw.trim() ? jobTitleRaw.trim() : null,
+      department: typeof departmentRaw === "string" && departmentRaw.trim() ? departmentRaw.trim() : null,
     })
     .eq("id", userId)
 
@@ -111,6 +118,9 @@ const createUserSchema = z.object({
   password: z.string().min(8, "Mot de passe trop court").max(128),
   fullName: z.string().trim().min(2, "Nom trop court").max(120),
   role: z.enum(["admin", "manager", "operator"]),
+  phone: z.string().trim().max(40).optional(),
+  jobTitle: z.string().trim().max(120).optional(),
+  department: z.string().trim().max(120).optional(),
 })
 
 export async function createUser(
@@ -125,6 +135,9 @@ export async function createUser(
     password: formData.get("password"),
     fullName: formData.get("fullName"),
     role: formData.get("role"),
+    phone: (formData.get("phone") as string) || undefined,
+    jobTitle: (formData.get("jobTitle") as string) || undefined,
+    department: (formData.get("department") as string) || undefined,
   })
 
   if (!parsed.success) {
@@ -149,7 +162,13 @@ export async function createUser(
   const supabase = await createClient()
   const { error: profileError } = await supabase
     .from("profiles")
-    .update({ full_name: parsed.data.fullName, role: parsed.data.role })
+    .update({
+      full_name: parsed.data.fullName,
+      role: parsed.data.role,
+      phone: parsed.data.phone ?? null,
+      job_title: parsed.data.jobTitle ?? null,
+      department: parsed.data.department ?? null,
+    })
     .eq("id", created.user.id)
 
   if (profileError) {

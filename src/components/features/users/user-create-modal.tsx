@@ -1,7 +1,7 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
-import { LoaderCircle } from "lucide-react"
+import { LoaderCircle, UserPlus } from "lucide-react"
 import { Dialog } from "@base-ui/react/dialog"
 
 import { Button } from "@/components/ui/button"
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Alert } from "@/components/ui/alert"
 import { createUser } from "@/lib/actions/users.action"
 import { ROLE_LABELS, type AppRole } from "@/lib/auth/permissions"
+import { MODAL_BACKDROP_CLASS, MODAL_POPUP_CLASS } from "@/components/ui/dialog-styles"
 
 const ROLES: AppRole[] = ["admin", "manager", "operator"]
 
@@ -27,13 +28,14 @@ export function UserCreateModal() {
   return (
     <>
       <Button type="button" variant="primary" className="min-h-11" onClick={() => setOpen(true)}>
+        <UserPlus className="size-4" aria-hidden />
         Créer un utilisateur
       </Button>
       {open && (
         <Dialog.Root open={open} onOpenChange={setOpen}>
           <Dialog.Portal>
-            <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/20" />
-            <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-card p-6 shadow-xl">
+            <Dialog.Backdrop className={MODAL_BACKDROP_CLASS} />
+            <Dialog.Popup className={MODAL_POPUP_CLASS}>
               <Dialog.Title className="text-lg font-semibold">Créer un utilisateur</Dialog.Title>
               <Dialog.Description className="mt-1 text-sm text-muted-foreground">
                 Un compte est créé avec un mot de passe initial. Le rôle détermine les accès.
@@ -50,8 +52,8 @@ export function UserCreateModal() {
                     <Input id="create-email" name="email" type="email" maxLength={255} required />
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="create-password" className="text-sm font-medium">Mot de passe initial</label>
-                    <Input id="create-password" name="password" type="password" minLength={8} maxLength={128} required />
+                    <label htmlFor="create-phone" className="text-sm font-medium">Téléphone</label>
+                    <Input id="create-phone" name="phone" type="tel" maxLength={40} />
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="create-role" className="text-sm font-medium">Rôle</label>
@@ -65,6 +67,18 @@ export function UserCreateModal() {
                         <option key={role} value={role}>{ROLE_LABELS[role]}</option>
                       ))}
                     </select>
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="create-jobTitle" className="text-sm font-medium">Poste</label>
+                    <Input id="create-jobTitle" name="jobTitle" maxLength={120} />
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="create-department" className="text-sm font-medium">Département</label>
+                    <Input id="create-department" name="department" maxLength={120} />
+                  </div>
+                  <div className="space-y-2 sm:col-span-2">
+                    <label htmlFor="create-password" className="text-sm font-medium">Mot de passe initial</label>
+                    <Input id="create-password" name="password" type="password" minLength={8} maxLength={128} required />
                   </div>
                 </div>
 
