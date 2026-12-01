@@ -48,7 +48,10 @@ export async function updateSettings(
   return { ok: true, message: "Paramètres enregistrés." }
 }
 
-export async function toggleModule(formData: FormData): Promise<ActionResult> {
+export async function toggleModule(
+  _previous: ActionResult | undefined,
+  formData: FormData
+): Promise<ActionResult> {
   const user = await requireUser()
   if (!canManageSettings(user.role)) {
     return { ok: false, error: "Accès refusé." }
@@ -76,10 +79,8 @@ export async function toggleModule(formData: FormData): Promise<ActionResult> {
   )
   revalidatePath("/settings")
   revalidatePath("/dashboard")
-  return { ok: true }
-}
-
-/** Form action React (signature formData -> void) pour les boutons d'activation. */
-export async function toggleModuleAction(formData: FormData) {
-  await toggleModule(formData)
+  return {
+    ok: true,
+    message: parsed.data.enabled ? "Module activé." : "Module désactivé.",
+  }
 }

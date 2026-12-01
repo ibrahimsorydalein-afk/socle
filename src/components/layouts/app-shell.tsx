@@ -1,18 +1,18 @@
 import Link from "next/link"
-import { LayoutDashboard, LogOut, ScrollText, Settings, Users } from "lucide-react"
+import { LogOut } from "lucide-react"
 
-import { NavLink } from "@/components/layouts/nav-link"
+import { NavLink, type NavIcon } from "@/components/layouts/nav-link"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ROLE_LABELS, canViewAudit, canViewUsers } from "@/lib/auth/permissions"
 import { signOut } from "@/lib/actions/auth.action"
 import type { CurrentUser } from "@/lib/auth/session"
 
-const NAV = [
-  { href: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard },
-  { href: "/users", label: "Utilisateurs", icon: Users },
-  { href: "/settings", label: "Paramètres", icon: Settings },
-  { href: "/audit", label: "Audit", icon: ScrollText },
+const NAV: { href: string; label: string; icon: NavIcon }[] = [
+  { href: "/dashboard", label: "Tableau de bord", icon: "dashboard" },
+  { href: "/users", label: "Utilisateurs", icon: "users" },
+  { href: "/settings", label: "Paramètres", icon: "settings" },
+  { href: "/audit", label: "Audit", icon: "audit" },
 ]
 
 export function AppShell({
@@ -31,7 +31,7 @@ export function AppShell({
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
       <aside className="border-b border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
-        <div className="flex h-16 items-center gap-2 px-5">
+        <div className="hidden h-16 items-center gap-2 px-5 lg:flex">
           <div className="flex size-8 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
             S
           </div>
@@ -41,7 +41,10 @@ export function AppShell({
           </div>
         </div>
 
-        <nav aria-label="Navigation principale" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:mt-4 lg:flex-col lg:overflow-visible lg:px-3">
+        <nav
+          aria-label="Navigation principale"
+          className="flex gap-1 overflow-x-auto px-3 py-2 lg:mt-4 lg:flex-col lg:overflow-visible lg:px-3 lg:py-0"
+        >
           {navigation.map((item) => (
             <NavLink key={item.href} {...item} />
           ))}
@@ -68,15 +71,29 @@ export function AppShell({
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="flex h-14 items-center justify-between border-b border-border px-4 lg:hidden">
-          <Link href="/dashboard" className="font-semibold">
-            Socle
+        <header className="flex h-14 items-center justify-between gap-2 border-b border-border px-4 lg:hidden">
+          <Link href="/dashboard" className="flex min-h-11 items-center gap-2">
+            <span className="flex size-8 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
+              S
+            </span>
+            <span className="font-semibold">Socle</span>
           </Link>
-          <form action={signOut}>
-            <Button type="submit" variant="ghost" size="sm" aria-label="Se déconnecter">
-              <LogOut className="size-4" aria-hidden />
-            </Button>
-          </form>
+          <div className="flex items-center gap-2">
+            <Badge variant="primary" className="hidden sm:inline-flex">
+              {ROLE_LABELS[user.role]}
+            </Badge>
+            <form action={signOut}>
+              <Button
+                type="submit"
+                variant="ghost"
+                size="md"
+                className="px-3"
+                aria-label="Se déconnecter"
+              >
+                <LogOut className="size-4" aria-hidden />
+              </Button>
+            </form>
+          </div>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}

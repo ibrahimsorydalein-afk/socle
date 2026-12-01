@@ -278,3 +278,92 @@ Mettre en place le socle d’une instance : connexion email/mot de passe, rôles
 - [ ] Police définitive, primary et densité UI à valider (`resources/design_system.md` §9).
 - [ ] Tests E2E navigateur (Playwright) et CI à mettre en place.
 
+---
+
+## 2026-12-01 — Ajustements mobile et typographie (en attente de validation)
+
+### Objectif
+Rendre l’espace de travail lisible et agréable sur petit écran, avec une hiérarchie de texte plus nette. Demande explicite du porteur du projet ; aucun module métier ajouté.
+
+### Fichiers modifiés
+- `src/components/layouts/app-shell.tsx` : suppression du double branding sur mobile, en-tête unique avec logo + rôle + déconnexion en cible 44 px, navigation défilante espacée.
+- `src/components/layouts/nav-link.tsx` : `shrink-0` pour éviter la compression des libellés dans la navigation horizontale.
+- `src/app/(auth)/login/page.tsx` : bloc d’identité compact au-dessus du formulaire sur mobile uniquement.
+- `src/app/(dashboard)/settings/page.tsx` : lignes de modules en `flex-wrap`, boutons d’activation à 44 px minimum.
+- `src/app/(dashboard)/users/page.tsx` : sélecteur de rôle et bouton pleine largeur sur mobile.
+- `src/styles/globals.css` : interlignage 24 px, `text-pretty` sur le corps, `text-balance` sur les titres.
+
+### Vérifications exécutées
+- `pnpm lint` → OK ; `pnpm build` → OK ; `pnpm test` → 10/10.
+- `curl` : `/login` → 200 avec `viewport` mobile, marqueur `lg:hidden` et bloc d’identité présents dans le HTML ; `/dashboard` anonyme → 307 vers `/login`.
+
+### En attente
+- [ ] Validation visuelle sur téléphone par le porteur du projet avant de poursuivre.
+- [ ] Commit/push de ces ajustements après validation (commit précédent `486091b` déjà poussé).
+
+---
+
+## 2026-12-01 — Revue sécurité : élévation de privilèges corrigée
+
+### Objectif
+Répondre à la question du porteur : un utilisateur peut-il changer son rôle, accéder à `/admin`, faire une injection SQL ou uploader un document malveillant ?
+
+### Finding critique (confirmé par test)
+- `supabase/migrations/0001_phase1.sql` — la policy `profiles_update_self` autorisait la mise à jour de **toutes** les colonnes de son propre profil, y compris `role` et `is_active`. Un opérateur pouvait appeler directement `PATCH /rest/v1/profiles?id=eq.<son-id> {"role":"admin"}` avec son JWT (clé publishable publique) → **HTTP 200, rôle devenu admin**. La vérification dans la Server Action était contournable.
+- Correctif : `supabase/migrations/0002_guard_profile_privileges.sql` — trigger `BEFORE UPDATE` qui refuse à tout non-admin la modification de `role` / `is_active` (basé sur `public.is_admin()`, donc `auth.uid()`). Appliqué en base (HTTP 201).
+- Durcissement associé : `log_audit_event()` n’accepte plus qu’une liste fermée d’actions (`update`, `module_enable`, `module_disable`, `role_change`) pour empêcher la fabrication d’événements arbitraires.
+
+### Autres mesures
+- `src/middleware.ts` — `/admin` ajouté aux préfixes protégés.
+- `src/app/(admin)/layout.tsx` — garde serveur `requireUser()` + redirection des non-admin vers `/dashboard` (aucune page `/admin` n’existe encore : 404 → désormais 307 vers `/login` pour un anonyme).
+
+### Preuves après correction
+- Opérateur → `PATCH` propre profil `{"role":"admin"}` → **400**, `Champs privilegies non modifiables`.
+- Opérateur → `{"is_active":false}` → **400**, même message.
+- Opérateur → modification du rôle du manager → **200 avec 0 ligne** (RLS).
+- Admin → modification d’un rôle (valeur identique) → **200 avec la ligne** : l’administration reste fonctionnelle.
+- Audit → action arbitraire `fake_role_change` → **400** ; action autorisée `update` → **204**. Événement de test supprimé.
+- Rôles finaux relus en base : `admin`, `manager`, `operator` (aucune élévation résiduelle).
+- `/admin` anonyme → **307** vers `/login?next=%2Fadmin`.
+- `pnpm types:supabase` → OK (types inchangés) ; `pnpm lint` OK ; `pnpm build` OK ; `pnpm test` 10/10.
+
+### Réponse aux autres vecteurs
+- **Injections SQL** : aucune requête SQL construite à partir d’une entrée utilisateur dans l’application. Accès données via PostgREST (`supabase-js`) et paramètres liés ; entrées validées par Zod dans les Server Actions. Aucun `dangerouslySetInnerHTML`.
+- **Uploads malveillants** : aucune fonctionnalité d’upload, aucun bucket Storage, aucun champ fichier dans l’application — la surface n’existe donc pas encore. Lors de l’ajout, appliquer `resources/specialisations/06-donnees-supabase-rls.md` §6 (MIME, taille, extension, chemin non exécutable, URLs signées courtes).
+- **Non vérifié** : MFA, backups/restauration, propriété des comptes (`resources/securite.md` §12) — bloque la production, sans changement.
+
+---
+
+## 2026-12-01 — Correction erreurs runtime post-login et messages utilisateur compréhensibles
+
+### Objectif
+- Éliminer les erreurs RSC propageant des composants Lucide de Server Component vers Client Component.
+- Remplacer l’UI d’erreur/chargement par des messages en français, sans détails techniques.
+- Donner un feedback utilisateur (succès / erreur) aux actions sensibles (module, rôle).
+
+### Fichiers modifiés
+- `src/components/layouts/app-shell.tsx` : `NAV` utilise désormais des clés texte (`icon: NavIcon`) ; plus de composant Lucide passé en Server → Client.
+- `src/components/layouts/nav-link.tsx` : mapping `ICONS: Record<NavIcon, LucideIcon>` faites dans le Client Component ; type exporté `NavIcon`.
+- `src/app/error.tsx` : message générique « Cette page n’a pas pu s’afficher », action Réessayer + retour tableau de bord, plus de `error.message` exposé.
+- `src/app/loading.tsx` : indicateur de chargement avec texte français, `role="status"`, sr-only.
+- `src/app/not-found.tsx` : message clair, deux CTA (Tableau de bord / Accueil).
+- `src/lib/actions/settings.action.ts` : `toggleModule` avec signature `(previousState, formData)` + messages de succès (`Module activé/désactivé`).
+- `src/lib/actions/users.action.ts` : `updateUserRole` avec signature `(previousState, formData)` + messages.
+- `src/components/features/settings/module-toggle.tsx` (nouveau) : formulaire client `useActionState` avec `Alert` succès/erreur.
+- `src/components/features/users/role-form.tsx` (nouveau) : formulaire client `useActionState` avec `Alert` succès/erreur.
+
+### Erreurs corrigées
+- **RSC** : `Only plain objects can be passed to Client Components...` + `Functions cannot be passed directly to Client Components` — source : Lucide icon component passed from `AppShell` (Server) to `NavLink` (Client). Correction : clés de mapping dans le Client.
+- **Warning** : `React does not recognize the asChild prop on a DOM element` — corrélation avec un ancien chunk Turbopack (`.next/dev` datant d’avant la correction source). Purge de `.next` + redémarrage effectués ; plus aucune occurrence de `asChild` dans `src/`. Aucune utilisation fautive dans le code actuel.
+
+### Vérifications exécutées
+- `pnpm lint` → OK ; `pnpm build` → OK ; `pnpm test` → 10/10.
+- `pnpm build` final vert après ajout des composants client `useActionState`.
+- `curl` : `/`, `/login` → 200 ; routes protégées → 307 vers `/login?next=...` ; `/admin` anonyme → 307.
+- Redémarrage dev après purge `.next` : serveur de nouveau OK sur `http://localhost:3000`.
+
+### En attente / points à valider
+- [ ] Test manuel de connexion réelle (admin/manager/operator) : absence d’erreur console RSC et rendu du tableau de bord.
+- [ ] Test manuel du feedback des actions (module, rôle) depuis l’interface.
+- [ ] Validation visuelle mobile par le porteur (voir section ajustements du 2026-12-01).
+

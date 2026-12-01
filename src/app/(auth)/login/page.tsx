@@ -44,15 +44,25 @@ export default async function LoginPage({ searchParams }: PageProps) {
           </div>
         </section>
 
-        <Card className="w-full shadow-lg shadow-primary/5">
-          <CardHeader className="gap-2 pb-4">
-            <CardTitle className="text-2xl">Connexion</CardTitle>
-            <CardDescription>Accédez à votre espace Socle.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <LoginForm next={next} />
-          </CardContent>
-        </Card>
+        <div className="space-y-6">
+          <div className="text-center lg:hidden">
+            <div className="mx-auto mb-3 flex size-11 items-center justify-center rounded-xl bg-primary text-base font-bold text-primary-foreground shadow-sm">
+              S
+            </div>
+            <p className="text-lg font-semibold">Socle</p>
+            <p className="mt-1 text-sm text-muted-foreground">Votre espace de travail</p>
+          </div>
+
+          <Card className="w-full shadow-lg shadow-primary/5">
+            <CardHeader className="gap-2 pb-4">
+              <CardTitle className="text-2xl">Connexion</CardTitle>
+              <CardDescription>Accédez à votre espace Socle.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <LoginForm next={next} />
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </main>
   )

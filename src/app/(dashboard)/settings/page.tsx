@@ -1,11 +1,10 @@
 import { CircleCheck, LockKeyhole } from "lucide-react"
 
 import { SettingsForm } from "@/components/features/settings/settings-form"
+import { ModuleToggle } from "@/components/features/settings/module-toggle"
 import { Alert } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { toggleModuleAction } from "@/lib/actions/settings.action"
 import { requireUser } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 
@@ -70,7 +69,7 @@ export default async function SettingsPage() {
             {(flags ?? []).map((flag) => (
               <div
                 key={flag.key}
-                className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2"
               >
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium">{flag.key}</span>
@@ -78,15 +77,7 @@ export default async function SettingsPage() {
                     {flag.enabled ? "Actif" : "Inactif"}
                   </Badge>
                 </div>
-                {canEdit && (
-                  <form action={toggleModuleAction}>
-                    <input type="hidden" name="key" value={flag.key} />
-                    <input type="hidden" name="enabled" value={flag.enabled ? "false" : "true"} />
-                    <Button type="submit" variant="secondary" size="sm">
-                      {flag.enabled ? "Désactiver" : "Activer"}
-                    </Button>
-                  </form>
-                )}
+                {canEdit && <ModuleToggle flagKey={flag.key} enabled={flag.enabled} />}
               </div>
             ))}
             {(flags ?? []).length === 0 && (

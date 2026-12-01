@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server"
 
 import { updateSession } from "@/lib/supabase/middleware"
 
-const PROTECTED_PREFIXES = ["/dashboard", "/settings", "/users", "/audit"]
+const PROTECTED_PREFIXES = ["/dashboard", "/settings", "/users", "/audit", "/admin"]
 
 export async function middleware(request: NextRequest) {
   const { user, response } = await updateSession(request)

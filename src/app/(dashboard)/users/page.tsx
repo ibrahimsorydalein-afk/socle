@@ -7,16 +7,13 @@ import {
 } from "@/components/ui/card"
 import { AccessDenied } from "@/components/features/auth/access-denied"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { ROLE_LABELS, type AppRole } from "@/lib/auth/permissions"
+import { type AppRole } from "@/lib/auth/permissions"
 import { requireUser } from "@/lib/auth/session"
-import { updateUserRoleAction } from "@/lib/actions/users.action"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
+import { RoleForm } from "@/components/features/users/role-form"
 
 export const metadata = { title: "Utilisateurs — Socle" }
-
-const ROLES: AppRole[] = ["admin", "manager", "operator"]
 
 export default async function UsersPage() {
   const actor = await requireUser()
@@ -74,27 +71,13 @@ export default async function UsersPage() {
               {profile.id === actor.id ? (
                 <Badge variant="primary">Vous</Badge>
               ) : (
-                <form action={updateUserRoleAction} className="flex flex-wrap items-center gap-2">
-                  <input type="hidden" name="userId" value={profile.id} />
-                  <label className="sr-only" htmlFor={`role-${profile.id}`}>
-                    Rôle de {profile.full_name}
-                  </label>
-                  <select
-                    id={`role-${profile.id}`}
-                    name="role"
-                    defaultValue={profile.role}
-                    className="h-11 min-w-36 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {ROLES.map((role) => (
-                      <option key={role} value={role}>
-                        {ROLE_LABELS[role]}
-                      </option>
-                    ))}
-                  </select>
-                  <Button type="submit" variant="secondary" size="sm">
-                    Enregistrer
-                  </Button>
-                </form>
+                <div className="flex flex-col gap-2 sm:min-w-56 sm:items-end">
+                  <RoleForm
+                    userId={profile.id}
+                    userName={profile.full_name || "Utilisateur"}
+                    currentRole={profile.role as AppRole}
+                  />
+                </div>
               )}
             </div>
           ))}

@@ -8,7 +8,10 @@ import { requireUser } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
 import type { ActionResult } from "@/types/actions"
 
-export async function updateUserRole(formData: FormData): Promise<ActionResult> {
+export async function updateUserRole(
+  _previous: ActionResult | undefined,
+  formData: FormData
+): Promise<ActionResult> {
   const actor = await requireUser()
   if (actor.role !== "admin") return { ok: false, error: "Accès refusé." }
 
@@ -38,7 +41,3 @@ export async function updateUserRole(formData: FormData): Promise<ActionResult> 
   return { ok: true, message: "Rôle mis à jour." }
 }
 
-/** Form action React (signature formData -> void). */
-export async function updateUserRoleAction(formData: FormData) {
-  await updateUserRole(formData)
-}
