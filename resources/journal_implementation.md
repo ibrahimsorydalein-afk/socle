@@ -666,3 +666,29 @@ Ajout d’un **menu profil / compte** dans la sidebar (remplacement du bloc util
 
 - `UsersTable` : filtres en saisie **brouillon** + **appliqués explicitement** ; bouton **« Filtrer »** (appliquer) + bouton **« Nettoyer les filtres »** (contraire, reset + désactivé si rien à nettoyer). Plus de filtrage live. Multi-critères combinés. Seul tableau bouge.
 - `pnpm lint` → 0 ; `pnpm build` → OK ; `pnpm test` → 17/17.
+
+---
+
+## 2026-12-01 — Filtrage + pagination BACKEND + tableau adaptatif + emplacement création
+
+### Demande porteur
+
+- « c'est le backend qui filtrera et mon tableau visuelle se readaptera » ; backend filtering + only-table-moving.
+- Emplacement du bouton de création (décalage ?).
+
+### Implémentation (backend + seul tableau bouge)
+
+- **Server action `getUsersPage`** (`users.action.ts`, `"use server"`) : filtrage + pagination côté serveur — Supabase `.eq` (role/status) + **email auth merge** + recherche texte serveur + `slice` + `total`. Admin-only.
+- **`UsersBoard` (client)** : `useTransition`, `applied` vs `draft`, appel `getUsersPage`, re-rend **seul le tableau** (`pending` opacity), `pageIndex`/`pageSize`, `pageCount`. Filtres explicites **« Filtrer »** + **« Réinitialiser »** (discret). Nettoyage.
+- **`UsersTable`** : rendu **page reçue** (pas de filtrage/pagination client), pagination backend, tri local page, Eye/Pencil (→ modal), pas d’identifiant. Filtres multi-critères contrôlés parent.
+- **Création** : `<UserCreateModal/>` déplacé dans **en-tête `/users`** `sm:justify-between` (aligné titre, plus de décalage).
+- `/users` serveur : gate admin + `<UsersBoard/>`.
+
+### Vérifications
+
+- `pnpm lint` → 0 ; `pnpm build` → OK ; `pnpm test` → 17/17.
+- `getUsersPage` requiert admin. **Note** : appel server action réel non re-testé en navigateur (pas de browser env).
+
+### Emplacement création
+
+- Avant : `UsersBoard` `flex justify-end` + `space-y-4`. Après : `/users` header. Pas de décalage.

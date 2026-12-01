@@ -179,3 +179,82 @@ export async function createUser(
   revalidatePath("/users")
   return { ok: true, message: "Utilisateur créé." }
 }
+
+
+export type UsersPageFilters = {
+  q: string
+  role: string
+  status: string
+  page: number
+  pageSize: number
+}
+
+export type UsersPageResult = {
+  rows: {
+    id: string
+    name: string
+    email: string
+    role: string
+    status: string
+    createdAt: string
+    phone?: string
+    jobTitle?: string
+    department?: string
+  }[]
+  total: number
+}
+
+/**
+ * Filtrage + pagination CÔTÉ BACKEND (serveur).
+ * Le tableau visuel reçoit une page prête à rendre.
+ */
+export async function getUsersPage(filters: UsersPageFilters): Promise<UsersPageResult> {
+  const actor = await requireUser()
+  if (actor.role !== "admin") return { rows: [], total: 0 }
+
+  const supabase = await createClient()
+  const adminClient = createAdminClient()
+
+  const page = Math.max(1, filters.page || 1)
+  const pageSize = Math.max(1, Math.min(100, filters.pageSize || 10))
+
+  // Filtrage Supabase (rôle / état) côté base.
+  let query = supabase
+    .from("profiles")
+    .select("id, full_name, role, is_active, created_at, phone, job_title, department")
+
+  if (filters.role && filters.role !== "all") query = query.eq("role", filters.role)
+  if (filters.status === "active") query = query.eq("is_active", true)
+  else if (filters.status === "inactive") query = query.eq("is_active", false)
+
+  const { data: profiles } = await query.order("created_at", { ascending: true })
+  const { data: authUsers } = await adminClient.auth.admin.listUsers()
+
+  const emailById = new Map(
+    (authUsers?.users ?? []).map((item) => [item.id, item.email ?? ""])
+  )
+
+  let rows = (profiles ?? []).map((profile) => ({
+    id: profile.id,
+    name: profile.full_name || "Sans nom",
+    email: emailById.get(profile.id) ?? "",
+    role: profile.role ?? "operator",
+    status: profile.is_active ? "active" : "inactive",
+    createdAt: new Intl.DateTimeFormat("fr-FR", { dateStyle: "short" }).format(
+      new Date(profile.created_at)
+    ),
+    phone: profile.phone ?? undefined,
+    jobTitle: profile.job_title ?? undefined,
+    department: profile.department ?? undefined,
+  }))
+
+  // Recherche texte (nom + email) côté serveur.
+  const search = (filters.q ?? "").trim().toLowerCase()
+  if (search) {
+    rows = rows.filter((row) => `${row.name} ${row.email}`.toLowerCase().includes(search))
+  }
+
+  const total = rows.length
+  const start = (page - 1) * pageSize
+  return { rows: rows.slice(start, start + pageSize), total }
+}
