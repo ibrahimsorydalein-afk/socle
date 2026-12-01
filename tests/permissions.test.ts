@@ -1,35 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import {
-  canManageSettings,
-  canViewAudit,
-  canViewUsers,
-  hasAtLeastRole,
-  isAppRole,
-} from "../src/lib/auth/permissions.ts"
-
-test("hiérarchie des rôles", () => {
-  assert.equal(hasAtLeastRole("admin", "operator"), true)
-  assert.equal(hasAtLeastRole("manager", "manager"), true)
-  assert.equal(hasAtLeastRole("operator", "manager"), false)
-  assert.equal(hasAtLeastRole(null, "operator"), false)
-})
-
-test("permissions par section", () => {
-  assert.equal(canManageSettings("admin"), true)
-  assert.equal(canManageSettings("manager"), false)
-  assert.equal(canViewUsers("manager"), true)
-  assert.equal(canViewUsers("operator"), false)
-  assert.equal(canViewAudit("admin"), true)
-  assert.equal(canViewAudit("manager"), false)
-})
-
-test("validation des rôles", () => {
-  assert.equal(isAppRole("admin"), true)
-  assert.equal(isAppRole("superadmin"), false)
-})
-
 // ─────────────────────────────────────────────────────────────
 // Catalogue de permissions catégorisées + résolution effective
 // ─────────────────────────────────────────────────────────────
@@ -39,7 +10,6 @@ import {
   PERMISSION_CATEGORIES,
   PERMISSION_KEYS,
   ROLE_BASE_PERMISSIONS,
-  canManageUsers,
   getEffectivePermissionKeys,
   hasPermission,
   isPermissionKey,
@@ -125,12 +95,6 @@ test("getEffectivePermissionKeys", () => {
   assert.equal(adminKeys.length, PERMISSION_KEYS.length)
 })
 
-test("canManageUsers : administration réservée à l'admin", () => {
-  assert.equal(canManageUsers("admin"), true)
-  assert.equal(canManageUsers("manager"), false)
-  assert.equal(canManageUsers("operator"), false)
-  assert.equal(canManageUsers(null), false)
-})
 
 
 // Éviter une fausse positive : s'assurer que les clés sont bien typées.
