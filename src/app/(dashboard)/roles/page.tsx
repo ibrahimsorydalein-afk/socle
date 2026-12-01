@@ -22,13 +22,9 @@ export default async function RolesPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Gestion des rôles</h1>
-          <p className="mt-1 text-muted-foreground">
-            Rôles de l’instance + permissions attribuées. Source unique backend. Création + édition en modal.
-          </p>
-        </div>
+      <header>
+        <h1 className="text-3xl font-semibold tracking-tight">Gestion des rôles</h1>
+        <p className="mt-1 text-muted-foreground">Créez des rôles et choisissez ce que chacun peut faire.</p>
       </header>
 
       <RolesBoard roles={roles} permissions={permissionOptions} />
