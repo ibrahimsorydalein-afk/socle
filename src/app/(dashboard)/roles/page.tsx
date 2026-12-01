@@ -1,5 +1,4 @@
 import { AccessDenied } from "@/components/features/auth/access-denied"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { RolesBoard, type PermissionOption } from "@/components/features/roles/roles-board"
 import { canManageUsers } from "@/lib/auth/permissions"
 import { getPermissions, getRoles } from "@/lib/auth/roles"
@@ -23,22 +22,16 @@ export default async function RolesPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight">Gestion des rôles</h1>
-        <p className="mt-1 text-muted-foreground">
-          Rôles de l’instance + permissions attribuées. Source unique backend. Création + édition en modal.
-        </p>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">Gestion des rôles</h1>
+          <p className="mt-1 text-muted-foreground">
+            Rôles de l’instance + permissions attribuées. Source unique backend. Création + édition en modal.
+          </p>
+        </div>
       </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Rôles</CardTitle>
-          <CardDescription>{roles.length} rôle{roles.length > 1 ? "s" : ""} · actions œil/crayon.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <RolesBoard roles={roles} permissions={permissionOptions} />
-        </CardContent>
-      </Card>
+      <RolesBoard roles={roles} permissions={permissionOptions} />
     </div>
   )
 }
