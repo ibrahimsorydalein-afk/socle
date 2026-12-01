@@ -13,6 +13,7 @@ export type RoleInfo = {
   createdAt: string
   permissionCount: number
   userCount: number
+  permissionKeys: string[]
 }
 
 /** Source unique des rôles (backend). */
@@ -52,6 +53,10 @@ export async function getRoles(opts?: { activeOnly?: boolean }): Promise<RoleInf
     createdAt: role.created_at,
     permissionCount: permCount.get(role.key) ?? (role.key === "admin" ? 1 : 0),
     userCount: userCount.get(role.key) ?? 0,
+    permissionKeys:
+      (rolePerms ?? [])
+        .filter((rp) => rp.role === role.key && rp.granted)
+        .map((rp) => rp.permission_key) ?? [],
   }))
 }
 
