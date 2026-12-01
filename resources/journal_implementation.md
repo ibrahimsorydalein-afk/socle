@@ -367,3 +367,55 @@ Répondre à la question du porteur : un utilisateur peut-il changer son rôle, 
 - [ ] Test manuel du feedback des actions (module, rôle) depuis l’interface.
 - [ ] Validation visuelle mobile par le porteur (voir section ajustements du 2026-12-01).
 
+---
+
+## 2026-12-01 — Mission documentation fondatrice (SOCLE)
+
+### Objectif
+
+Créer la documentation fondatrice dans `resources/` servant de référence permanente (vision, identité, design, catalogue fonctionnel, modules, cas usage, principes, roadmap, règles IA).
+
+### Fichiers créés (15)
+
+- `resources/00_essence_du_projet.md`
+- `resources/01_identite_et_positionnement.md`
+- `resources/01_catalogue_fonctionnel_socle.md`
+- `resources/02_identite_visuelle_et_design_system.md`
+- `resources/02_interactions_et_processus_metier.md`
+- `resources/03_catalogue_des_modules.md`
+- `resources/03_identite_visuelle_et_design_system.md`
+- `resources/04_cas_usage_transport_logistique.md`
+- `resources/04_priorites_et_statut_des_modules.md`
+- `resources/05_principes_architecture_et_evolution.md`
+- `resources/05_principes_techniques_et_multi_entreprises.md`
+- `resources/06_roadmap_du_projet.md`
+- `resources/06_roadmap_socle.md`
+- `resources/07_regles_pour_les_agents_ia.md`
+- `resources/README_SCOLE_DOCUMENTATION.md`
+
+### Contenu / périmètre
+
+- Essence et vision, identité/positionnement, catalogue fonctionnel menus/fonctionnalités, design system + identité visuelle, interactions/processus, catalogue modules A/B/C, cas usage transport, priorités, principes, roadmaps, règles IA, README central.
+
+### Ce qui n’a pas été modifié
+
+- Aucun document existant (vision_produit, modules, design_system, architecture, plan, journal hors entrée ci-dessous, securite, validation_cas_real) n’a été modifié pour cette mission.
+- Aucun code applicatif et aucune base de données n’a été touché.
+
+### Informations encore à confirmer
+
+- Choix de police final (Inter retenu par les nouvelles docs vs « À valider » dans l’ancien design system).
+- Définition contractuelle du modèle instance / support multi-clients.
+- Besoins réels pilote A-001.
+
+### Contradictions détectées (documentation existante)
+
+- `design_system.md` : police « À valider » (Geist / Inter / Sora) vs nouvelle doc design « Inter » (HYBRID PREMIUM — D).
+- `vision_produit.md` : nom « Socle » provisoire vs nouvelles docs « SOCLE ».
+
+### Vérifications
+
+- Création uniquement de fichiers Markdown sous `resources/`.
+
+
+
