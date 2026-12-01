@@ -3,6 +3,14 @@ import { ScrollText } from "lucide-react"
 import { AccessDenied } from "@/components/features/auth/access-denied"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { canViewAudit } from "@/lib/auth/permissions"
 import { requireUser } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
@@ -34,35 +42,45 @@ export default async function AuditPage() {
           <CardTitle>Événements</CardTitle>
           <CardDescription>100 derniers événements, du plus récent au plus ancien.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-2">
-          {(events ?? []).length === 0 && (
+        <CardContent className="space-y-3">
+          {(events ?? []).length === 0 ? (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <ScrollText className="size-4" aria-hidden />
               Aucun événement enregistré.
             </div>
-          )}
-          {events?.map((event) => (
-            <div
-              key={event.id}
-              className="flex flex-col gap-2 rounded-md border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="min-w-0 space-y-1">
-                <p className="truncate text-sm font-medium">{event.action}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {event.resource_type}
-                  {event.resource_id ? ` · ${event.resource_id}` : ""}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <Badge variant="neutral">
-                  {new Intl.DateTimeFormat("fr-FR", {
-                    dateStyle: "short",
-                    timeStyle: "short",
-                  }).format(new Date(event.created_at))}
-                </Badge>
-              </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead>Action</TableHead>
+                    <TableHead>Ressource</TableHead>
+                    <TableHead>Élément</TableHead>
+                    <TableHead className="text-right">Date</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {events?.map((event) => (
+                    <TableRow key={event.id}>
+                      <TableCell className="max-w-[16rem] truncate font-medium">{event.action}</TableCell>
+                      <TableCell className="text-muted-foreground">{event.resource_type}</TableCell>
+                      <TableCell className="max-w-[12rem] truncate text-muted-foreground">
+                        {event.resource_id ?? "—"}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Badge variant="neutral">
+                          {new Intl.DateTimeFormat("fr-FR", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                          }).format(new Date(event.created_at))}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
-          ))}
+          )}
         </CardContent>
       </Card>
     </div>

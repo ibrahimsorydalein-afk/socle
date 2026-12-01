@@ -2,9 +2,9 @@ import { NextResponse, type NextRequest } from "next/server"
 
 import { updateSession } from "@/lib/supabase/middleware"
 
-const PROTECTED_PREFIXES = ["/dashboard", "/settings", "/users", "/audit", "/admin"]
+const PROTECTED_PREFIXES = ["/dashboard", "/settings", "/users", "/audit", "/admin", "/permissions"]
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { user, response } = await updateSession(request)
 
   const isProtected = PROTECTED_PREFIXES.some((prefix) =>

@@ -4,16 +4,41 @@ import { Blocks, LogOut } from "lucide-react"
 import { NavLink, type NavIcon } from "@/components/layouts/nav-link"
 import { UserMenu } from "@/components/layouts/user-menu"
 import { Button } from "@/components/ui/button"
-import { canViewAudit, canViewUsers } from "@/lib/auth/permissions"
+import { canManageUsers, canViewAudit, canViewUsers } from "@/lib/auth/permissions"
 import { signOut } from "@/lib/actions/auth.action"
 import type { CurrentUser } from "@/lib/auth/session"
 
-const NAV: { href: string; label: string; icon: NavIcon }[] = [
-  { href: "/dashboard", label: "Tableau de bord", icon: "dashboard" },
-  { href: "/users", label: "Utilisateurs", icon: "users" },
-  { href: "/settings", label: "Paramètres", icon: "settings" },
-  { href: "/audit", label: "Audit", icon: "audit" },
+type NavEntry = {
+  href: string
+  label: string
+  icon: NavIcon
+  category: string
+}
+
+const NAV: NavEntry[] = [
+  { href: "/dashboard", label: "Tableau de bord", icon: "dashboard", category: "Espace de travail" },
+  { href: "/users", label: "Utilisateurs", icon: "users", category: "Administration" },
+  { href: "/settings", label: "Paramètres", icon: "settings", category: "Administration" },
+  { href: "/audit", label: "Audit", icon: "audit", category: "Administration" },
+  { href: "/permissions", label: "Permissions", icon: "permissions", category: "Configuration" },
 ]
+
+const CATEGORY_ORDER = [
+  "Espace de travail",
+  "Administration",
+  "Gestion métier",
+  "Configuration",
+]
+
+function NavList({ items }: { items: NavEntry[] }) {
+  return (
+    <nav aria-label="Navigation principale" className="flex gap-1">
+      {items.map((item) => (
+        <NavLink key={item.href} {...item} />
+      ))}
+    </nav>
+  )
+}
 
 export function AppShell({
   user,
@@ -25,30 +50,48 @@ export function AppShell({
   const navigation = NAV.filter(
     (item) =>
       (item.href !== "/users" || canViewUsers(user.role)) &&
-      (item.href !== "/audit" || canViewAudit(user.role))
+      (item.href !== "/audit" || canViewAudit(user.role)) &&
+      (item.href !== "/permissions" || canManageUsers(user.role))
   )
+
+  const groupedNavigation = CATEGORY_ORDER.map((category) => ({
+    category,
+    items: navigation.filter((item) => item.category === category),
+  })).filter((group) => group.items.length > 0)
+
+  const visibleNavItems = navigation
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
       {/* Sidebar — desktop */}
-      <aside className="hidden border-b border-border bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r lg:bg-card">
+      <aside className="hidden border-b border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
         <div className="hidden h-16 shrink-0 items-center gap-2 px-5 lg:flex">
           <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Blocks className="size-5" aria-hidden />
           </div>
           <div>
             <p className="text-sm font-semibold leading-tight">Socle</p>
-            <p className="text-[11px] leading-tight text-muted-foreground">Espace de travail</p>
+            <p className="text-[11px] leading-tight text-sidebar-foreground/60">Espace de travail</p>
           </div>
         </div>
 
-        <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-1 lg:mt-4">
-          {navigation.map((item) => (
-            <NavLink key={item.href} {...item} />
+        <nav
+          aria-label="Navigation principale"
+          className="flex flex-1 flex-col gap-4 overflow-y-auto lg:mt-2 lg:px-3"
+        >
+          {groupedNavigation.map((group) => (
+            <div key={group.category} className="space-y-1">
+              <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/60">
+                {group.category}
+              </p>
+              {group.items.map((item) => (
+                <NavLink key={item.href} tone="dark" {...item} />
+              ))}
+            </div>
           ))}
         </nav>
 
-        <div className="hidden border-t border-border p-4 lg:mt-auto lg:block">
+        <div className="hidden border-t border-sidebar-border p-4 lg:mt-auto lg:block">
           <UserMenu
             userName={user.fullName || "Utilisateur"}
             userEmail={user.email}
@@ -67,11 +110,7 @@ export function AppShell({
             <span className="font-semibold">Socle</span>
           </Link>
           <div className="min-w-0 flex-1 overflow-x-auto">
-            <nav aria-label="Navigation principale" className="flex gap-1">
-              {navigation.map((item) => (
-                <NavLink key={item.href} {...item} />
-              ))}
-            </nav>
+            <NavList items={visibleNavItems} />
           </div>
           <form action={signOut}>
             <Button

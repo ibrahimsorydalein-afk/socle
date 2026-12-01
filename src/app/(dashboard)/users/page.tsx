@@ -1,12 +1,14 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { AccessDenied } from "@/components/features/auth/access-denied"
 import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { AccessDenied } from "@/components/features/auth/access-denied"
 import { type AppRole } from "@/lib/auth/permissions"
 import { requireUser } from "@/lib/auth/session"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -51,38 +53,51 @@ export default async function UsersPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          {(profiles ?? []).map((profile) => (
-            <div
-              key={profile.id}
-              className="flex flex-col gap-3 rounded-md border border-border p-4 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="min-w-0 space-y-1">
-                <p className="truncate font-medium">
-                  {profile.full_name || "Sans nom"}
-                </p>
-                <p className="truncate text-sm text-muted-foreground">
-                  {emailById.get(profile.id) ?? "—"}
-                </p>
-                <Badge variant={profile.is_active ? "success" : "neutral"}>
-                  {profile.is_active ? "Actif" : "Désactivé"}
-                </Badge>
-              </div>
-
-              {profile.id === actor.id ? (
-                <Badge variant="primary">Vous</Badge>
-              ) : (
-                <div className="flex flex-col gap-2 sm:min-w-56 sm:items-end">
-                  <RoleForm
-                    userId={profile.id}
-                    userName={profile.full_name || "Utilisateur"}
-                    currentRole={profile.role as AppRole}
-                  />
-                </div>
-              )}
-            </div>
-          ))}
-          {(profiles ?? []).length === 0 && (
+          {(profiles ?? []).length === 0 ? (
             <p className="text-sm text-muted-foreground">Aucun utilisateur.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead>Utilisateur</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>État</TableHead>
+                    <TableHead className="text-right">Rôle / action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {(profiles ?? []).map((profile) => (
+                    <TableRow key={profile.id}>
+                      <TableCell className="max-w-[14rem] truncate font-medium">
+                        {profile.full_name || "Sans nom"}
+                      </TableCell>
+                      <TableCell className="max-w-[16rem] truncate text-muted-foreground">
+                        {emailById.get(profile.id) ?? "—"}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={profile.is_active ? "success" : "neutral"}>
+                          {profile.is_active ? "Actif" : "Désactivé"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {profile.id === actor.id ? (
+                          <Badge variant="primary">Vous</Badge>
+                        ) : (
+                          <div className="flex flex-col items-end gap-2">
+                            <RoleForm
+                              userId={profile.id}
+                              userName={profile.full_name || "Utilisateur"}
+                              currentRole={profile.role as AppRole}
+                            />
+                          </div>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </CardContent>
       </Card>

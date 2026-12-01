@@ -476,3 +476,89 @@ Approfondir la réorganisation design demandée : sidebar, tableau de bord et pa
 
 - [ ] Validation design finale (sidebar / dashboard / parametres) par le porteur.
 - [ ] Correction implementation restante (middleware → proxy, police Inter) avant suite fonctionnelle.
+
+---
+
+## 2026-12-01 — Menu profil ajouté dans la sidebar
+
+### Objectif
+
+Ajout d’un **menu profil / compte** dans la sidebar (remplacement du bloc utilisateur statique).
+
+### Fichiers modifiés
+
+- `src/components/layouts/user-menu.tsx` (nouveau) : menu utilisateur (avatar + nom + chevron, items : Paramètres / Se déconnecter).
+- `src/components/layouts/app-shell.tsx` : sidebar desktop utilise `UserMenu`.
+
+### Vérifications
+
+- `pnpm lint` → OK ; `pnpm build` → OK ; `pnpm test` → 10/10.
+
+### En attente
+
+- [ ] Validation design finale (sidebar, dashboard, parametres, menu profil) par le porteur.
+
+---
+
+## 2026-12-01 — Lot A + Lot B : corrections implémentation + gestion permissions & rôles + tableaux
+
+### Objectif
+
+- **Lot A** (corrections implémentation Phase 1) : migration `middleware.ts` → `proxy.ts` (Next 16) + alignement police **Inter**.
+- **Lot B** (fonctionnalité) : menu admin **« Permissions »** — attribuer/révoquer une permission **via une modal** sur un **utilisateur** ou sur un **rôle** ; permissions **catégorisées**.
+- **Design** (mission refonte globale) : tableaux classiques (lignes/colonnes), sidebar catégorisée + bleu nuit, tables partagées.
+
+### Fichiers modifiés / créés
+
+**Lot A**
+- `src/middleware.ts` → `src/proxy.ts` (rename + `export function proxy`, matcher + `/permissions` protégé).
+- `src/app/layout.tsx` : `Inter` (next/font/google) remplace Geist Sans ; variable `--font-inter`.
+- `src/styles/globals.css` : `--font-sans: var(--font-inter)` ; sidebar navy (`--sidebar: #14243a`, tokens `sidebar-*`).
+
+**Lot B — permissions**
+- `src/lib/auth/permissions.ts` : `PERMISSION_KEYS`, `PERMISSION_CATEGORIES`, `PERMISSIONS` (catégorisées), `ROLE_BASE_PERMISSIONS`, `hasPermission`, `getEffectivePermissionKeys`, `canManageUsers`, `isPermissionKey`, `getPermission`, `APP_ROLES`.
+- `src/lib/validation/permissions.ts` : Zod `permissionKeySchema`, `userPermissionSchema`, `rolePermissionSchema`, `grantedSchema`, `permissionScopeSchema` (strict, anti-injection).
+- `src/lib/actions/permissions.action.ts` : `assignPermission` (admin-only `canManageUsers`, Zod, anti-IDOR `profiles` check, upsert `user_permissions`/`role_permissions`, audit `permission_grant`/`permission_revoke`, `revalidatePath`).
+- `src/components/features/permissions/permission-modal.tsx` : **modal Base UI Dialog** (contrôlée, focus trap, ESC, aria Title/Description, pending/error/success, `useActionState`).
+- `src/components/features/permissions/permissions-admin.tsx` : tableaux rôles + utilisateurs, états, modal partagée.
+- `src/app/(dashboard)/permissions/page.tsx` : page admin `/permissions`, `AccessDenied`, données Supabase (profiles + grants + emails admin).
+- `src/components/ui/table.tsx` (nouveau) : **Table classique** (grille complète, en-tête, scroll).
+- `src/components/layouts/app-shell.tsx` : navigation **catégorisée** (Espace de travail / Administration / Gestion métier / Configuration) + `/permissions` admin-only + navy sidebar.
+- `src/components/layouts/nav-link.tsx` : `tone="dark"`, icône `permissions`.
+- `src/components/layouts/user-menu.tsx` : contraste sidebar navy + popup.
+- `src/components/features/users/...` : `/users` en tableau ; `src/app/(dashboard)/audit/page.tsx` : audit en tableau.
+
+**Base de données**
+- `supabase/migrations/0003_user_role_permissions.sql` : `user_permissions` + `role_permissions` (PK, FK cascade, `granted`, `granted_by/at`), **RLS admin-only**, audit allowlist `+permission_grant` `+permission_revoke`.
+- Migration **appliquée** via API Management Supabase ; `src/types/database.ts` **régénéré** (`pnpm types:supabase`).
+
+**Tests**
+- `tests/permissions.test.ts` : +7 tests (catalogue catégorisé/unique, `isPermissionKey`, défauts rôle, `hasPermission`, `getEffectivePermissionKeys`, `canManageUsers`).
+
+### Sécurité (progressive tests + socle-security-review)
+
+- `assignPermission` : auth `requireUser`, autorisation admin `canManageUsers`, validation Zod, scope validé, `permissionKey` validé, `granted` strict `"true"|"false"`, `targetId` UUID + `profiles` existence (anti-IDOR), rôle enum.
+- RLS : `user_permissions`/`role_permissions` accès **admin-only** ; pas de policy `using(true)` ; pas de service key côté client.
+- Audit : allowlist backend étendue ; événements `permission_grant`/`permission_revoke`.
+- **Preuves runtime** : anon → `/permissions` 307 ; en-têtes sécurité (CSP/X-Frame/nosniff/Referrer/HSTS/Permissions-Policy/COOP/CORP) ; opérateur `role_permissions` select `[]` + insert `403` ; admin `200` ; `rpc log_audit_event` `permission_grant` `204` + invalide `400` ; escalade `role→admin` bloquée `400`. Artifacts de test nettoyés.
+
+### Design (socle-design-review)
+
+- Modal : `Dialog.Title`/`Description`, clavier/focus, Annuler/Confirmer, **un CTA primary**, états pending/error/success/disabled, mobile-first, tokens (pas de hex dur composant).
+- Tables classiques + états vide + scroll mobile ; FR ; statuts texte + badge.
+
+### Vérifications
+
+- `pnpm lint` → 0 error/0 warning ; `pnpm build` → OK (+`/permissions`, `ƒ Proxy`) ; `pnpm test` → **17/17** ; `pnpm types:supabase` → OK.
+
+### En attente
+
+- Validation visuelle par le porteur (navy sidebar, modal, tableaux) + QA manuelle.
+- Production : MFA / backups / propriété comptes — Non vérifié (`resources/securite.md` §12).
+- A-001 reste Candidat (aucun code module).
+
+### Plan restant (voir réponse session)
+
+- Lot C : briques transversales (notifications, recherche globale, exports, circuits validation, documents...).
+- Lot D : modules métier A-001+ (bloqués sur `resources/validation_cas_reel.md` + `socle-validate-module`).
+- Rôles métier étendus (directeur, dispatcher...) + workflows si validés.

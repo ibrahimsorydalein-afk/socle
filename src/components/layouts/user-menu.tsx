@@ -21,22 +21,22 @@ export function UserMenu({ userName, userEmail, role }: UserMenuProps) {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full min-h-11 items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex w-full min-h-11 items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground">
           {(userName || userEmail).slice(0, 2).toUpperCase()}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate">{userName || "Utilisateur"}</span>
-          <span className="block truncate text-xs text-muted-foreground">{userEmail}</span>
+          <span className="block truncate text-xs text-sidebar-foreground/60">{userEmail}</span>
         </span>
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <ChevronDown className="size-4 shrink-0 text-sidebar-foreground/60" aria-hidden />
       </button>
 
       {open && (
-        <div className="absolute bottom-full left-0 z-20 mb-2 w-full rounded-lg border border-border bg-card p-2 shadow-md">
+        <div className="absolute bottom-full left-0 z-20 mb-2 w-full rounded-lg border border-border bg-card p-2 text-foreground shadow-md">
           <div className="mb-2 px-3 py-2">
             <p className="text-sm font-medium">{userName || "Utilisateur"}</p>
             <p className="truncate text-xs text-muted-foreground">{userEmail}</p>
