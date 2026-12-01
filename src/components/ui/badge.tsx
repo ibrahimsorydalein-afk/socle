@@ -2,7 +2,7 @@ import type { HTMLAttributes } from "react"
 
 import { cn } from "@/lib/utils"
 
-type Variant = "neutral" | "primary" | "success" | "warning" | "danger"
+type Variant = "neutral" | "primary" | "success" | "warning" | "danger" | "outline"
 
 const VARIANTS: Record<Variant, string> = {
   neutral: "bg-muted text-muted-foreground border-border",
@@ -10,6 +10,7 @@ const VARIANTS: Record<Variant, string> = {
   success: "bg-success/10 text-success border-success/20",
   warning: "bg-warning/15 text-warning-foreground border-warning/30",
   danger: "bg-destructive/10 text-destructive border-destructive/20",
+  outline: "bg-transparent text-foreground border-border",
 }
 
 type BadgeProps = HTMLAttributes<HTMLSpanElement> & { variant?: Variant }

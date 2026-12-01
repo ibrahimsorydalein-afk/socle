@@ -5,7 +5,9 @@ import { revalidatePath } from "next/cache"
 import { logAudit } from "@/lib/audit/server"
 import { isAppRole, type AppRole } from "@/lib/auth/permissions"
 import { requireUser } from "@/lib/auth/session"
+import { createAdminClient } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
+import { z } from "zod"
 import type { ActionResult } from "@/types/actions"
 
 export async function updateUserRole(
@@ -41,3 +43,120 @@ export async function updateUserRole(
   return { ok: true, message: "Rôle mis à jour." }
 }
 
+
+
+export async function updateUserProfile(
+  _previous: ActionResult | undefined,
+  formData: FormData
+): Promise<ActionResult> {
+  const actor = await requireUser()
+  if (actor.role !== "admin") return { ok: false, error: "Accès refusé." }
+
+  const userId = formData.get("userId")
+  const fullName = formData.get("fullName")
+  const role = formData.get("role")
+  const isActiveRaw = formData.get("isActive")
+
+  if (typeof userId !== "string" || !userId.match(/^[0-9a-f-]{36}$/)) {
+    return { ok: false, error: "Utilisateur invalide." }
+  }
+  if (typeof fullName !== "string" || fullName.trim().length < 2 || fullName.trim().length > 120) {
+    return { ok: false, error: "Nom invalide." }
+  }
+  if (typeof role !== "string" || !isAppRole(role)) {
+    return { ok: false, error: "Rôle invalide." }
+  }
+
+  const isActive = isActiveRaw === "true" || isActiveRaw === "on" || isActiveRaw === "1"
+
+  // Protéger la dernière administration et l’auto-désactivation.
+  if (userId === actor.id && role !== "admin") {
+    return { ok: false, error: "Vous ne pouvez pas vous retirer le rôle administrateur." }
+  }
+  if (userId === actor.id && !isActive) {
+    return { ok: false, error: "Vous ne pouvez pas vous désactiver vous-même." }
+  }
+
+  // Email (auth) + profil (nom/rôle/état). Modification concerne tout.
+  const emailRaw = formData.get("email")
+  if (typeof emailRaw === "string" && emailRaw.trim()) {
+    const adminClient = createAdminClient()
+    const { error: emailError } = await adminClient.auth.admin.updateUserById(userId, {
+      email: emailRaw.trim(),
+    })
+    if (emailError) return { ok: false, error: "Mise à jour de l’email impossible." }
+  }
+
+  const supabase = await createClient()
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      full_name: fullName.trim(),
+      role: role as AppRole,
+      is_active: isActive,
+    })
+    .eq("id", userId)
+
+  if (error) return { ok: false, error: "Mise à jour impossible." }
+
+  await logAudit("update", "profiles", userId, { role, is_active: isActive })
+  revalidatePath("/users")
+  revalidatePath(`/users/${userId}`)
+  return { ok: true, message: "Utilisateur mis à jour." }
+}
+
+
+const createUserSchema = z.object({
+  email: z.string().trim().email("Email invalide").max(255),
+  password: z.string().min(8, "Mot de passe trop court").max(128),
+  fullName: z.string().trim().min(2, "Nom trop court").max(120),
+  role: z.enum(["admin", "manager", "operator"]),
+})
+
+export async function createUser(
+  _previous: ActionResult | undefined,
+  formData: FormData
+): Promise<ActionResult> {
+  const actor = await requireUser()
+  if (actor.role !== "admin") return { ok: false, error: "Accès refusé." }
+
+  const parsed = createUserSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+    fullName: formData.get("fullName"),
+    role: formData.get("role"),
+  })
+
+  if (!parsed.success) {
+    const first = parsed.error.issues[0]?.message
+    return { ok: false, error: first || "Valeurs invalides." }
+  }
+
+  const adminClient = createAdminClient()
+  const { data: created, error: createError } = await adminClient.auth.admin.createUser({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    email_confirm: true,
+    user_metadata: { full_name: parsed.data.fullName },
+  })
+
+  if (createError || !created.user) {
+    return { ok: false, error: "Création impossible." }
+  }
+
+  // Le trigger handle_new_user crée le profil (operator par défaut) ;
+  // on définit nom + rôle via le client authentifié admin (passe le trigger).
+  const supabase = await createClient()
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .update({ full_name: parsed.data.fullName, role: parsed.data.role })
+    .eq("id", created.user.id)
+
+  if (profileError) {
+    return { ok: false, error: "Utilisateur créé mais profil incomplet." }
+  }
+
+  await logAudit("update", "profiles", created.user.id, { role: parsed.data.role, created: true })
+  revalidatePath("/users")
+  return { ok: true, message: "Utilisateur créé." }
+}

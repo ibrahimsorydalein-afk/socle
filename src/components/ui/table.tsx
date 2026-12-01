@@ -1,4 +1,9 @@
-import type { HTMLAttributes } from "react"
+import type {
+  HTMLAttributes,
+  TableHTMLAttributes,
+  TdHTMLAttributes,
+  ThHTMLAttributes,
+} from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -6,7 +11,7 @@ import { cn } from "@/lib/utils"
  * Tableau classique : grille complète (lignes + colonnes), en-têtes distincts,
  * zébre léger, scroll horizontal géré par le parent.
  */
-export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>) {
+export function Table({ className, ...props }: TableHTMLAttributes<HTMLTableElement>) {
   return (
     <table
       className={cn(
@@ -31,7 +36,7 @@ export function TableRow({ className, ...props }: HTMLAttributes<HTMLTableRowEle
   return <tr className={cn("transition-colors hover:bg-muted/40", className)} {...props} />
 }
 
-export function TableHead({ className, ...props }: HTMLAttributes<HTMLTableCellElement>) {
+export function TableHead({ className, ...props }: ThHTMLAttributes<HTMLTableCellElement>) {
   return (
     <th
       scope="col"
@@ -44,7 +49,7 @@ export function TableHead({ className, ...props }: HTMLAttributes<HTMLTableCellE
   )
 }
 
-export function TableCell({ className, ...props }: HTMLAttributes<HTMLTableCellElement>) {
+export function TableCell({ className, ...props }: TdHTMLAttributes<HTMLTableCellElement>) {
   return <td className={cn("border px-3 py-2 align-middle", className)} {...props} />
 }
 

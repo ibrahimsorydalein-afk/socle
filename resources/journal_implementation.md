@@ -562,3 +562,47 @@ Ajout d’un **menu profil / compte** dans la sidebar (remplacement du bloc util
 - Lot C : briques transversales (notifications, recherche globale, exports, circuits validation, documents...).
 - Lot D : modules métier A-001+ (bloqués sur `resources/validation_cas_reel.md` + `socle-validate-module`).
 - Rôles métier étendus (directeur, dispatcher...) + workflows si validés.
+
+---
+
+## 2026-12-01 — Tableaux riches + /users backend + modals utilisateur
+
+### Objectif (demande porteur)
+
+- Tableaux riches style shadcn/TanStack (recherche, tri, pagination, filtres), pas tableau classique ; adaptés tokens SOCLE.
+- Pas de dropdown inline dans la liste pour modifier le rôle → **modal d’édition**.
+- Filtres + pagination **côté backend** (perf).
+- **Créer un utilisateur** (bouton + formulaire modal).
+- **Détails** utilisateur dans une **modal**.
+- **Édition** utilisateur dans une **modal large**, tous les champs.
+- Pas de **nesting de containers** inutile ; **toutes les colonnes visibles**.
+- Ne pas afficher l’**identifiant**.
+
+### Décisions
+
+- **`@tanstack/react-table` v9.3.1** installé. v9 ≠ v8 : `useTable`, `tableFeatures`, `columnFilteringFeature`, `globalFilteringFeature`, `rowSortingFeature`, `rowPaginationFeature`, `createFilteredRowModel`, `createSortedRowModel`, `createPaginatedRowModel`, `createColumnHelper<typeof features, TData>`, `flexRender`. (docs `node_modules/@tanstack/react-table/skills/*`). Adapté au style user + **tokens SOCLE** (pas de hex dur, `bg-blue-*` retirés) + **rôles SOCLE** (admin/Responsable/Opérateur, pas RH) + **Base UI Dialog** + **touch 44px** + i18n FR.
+- `/users` rendu **côté serveur** : filtrage (q/role/status) + pagination en server + `URLSearchParams`, **scalable**. Filtres côté serveur ; classique table **table classic** + colonnes toutes visibles.
+- **`DataTable<TData>` générique** réutilisable (TanStack) + `AuditTable` sur `/audit`. (`UsersTable` conservé.)
+- `UserEditButton` + `UserEditModal`, `UserDetailButton` + `UserDetailModal`, `UserCreateModal`, **`user-edit-modal.tsx`**.
+- **Suppression** `users-admin.tsx`, `/users` sans Card imbriqués, `MoreHorizontal`, dropdowns inline.
+- `table.tsx` : `TableHTMLAttributes`, `ThHTMLAttributes`, `TdHTMLAttributes`, `colSpan`, `TableCaptionHTMLAttributes`→`HTMLAttributes`.
+- `badge.tsx` +`outline` ; `button.tsx` +`outline` +`icon`. `avatar.tsx`.
+- **Aucun id affiché.**
+
+### `updateUserProfile` + `createUser` (users.action.ts)
+
+- `updateUserProfile` : admin-only, Zod, **nom + rôle + état + email (`auth.admin.updateUserById`)**, protège **dernière admin** + **auto-désactivation**, audit `update`, `revalidatePath`. 
+- `createUser` : admin-only, Zod, `auth.admin.createUser` + `email_confirm`, **nom + rôle via client authentifié admin** (contourne `guard_profile_privileged_fields` qui bloque service-role `auth.uid()=null`), audit.
+
+### Sécurité
+
+- **Revue** : pas de dropdown inline → modal ; modification concerne tout ; pas d'identifiant affiché ; admin-only ; Zod ; RLS inchangée ; trigger `guard_profile_privileged_fields` respecté (profil rôle via caller-admin, pas service-role).
+
+### Vérifications
+
+- `pnpm lint` → 0 error ; `pnpm build` → OK (+ `/users/[id]` détail hérité, `/permissions`...) ; `pnpm test` → 17/17.
+
+### En attente
+
+- Validation visuelle (rich tables, modals, backend filters, navy, no-nesting, no-identifier).
+- Décision `/users` classic server + `DataTable` generic vs `UsersTable` pour aligner style riche + backend manuel.

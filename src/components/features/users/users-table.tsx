@@ -1,0 +1,337 @@
+"use client"
+
+import { useState } from "react"
+import {
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Pencil,
+  Search,
+  Users,
+} from "lucide-react"
+import {
+  columnFilteringFeature,
+  createColumnHelper,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  flexRender,
+  globalFilteringFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  tableFeatures,
+  useTable,
+  type ColumnFiltersState,
+  type SortingState,
+} from "@tanstack/react-table"
+
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { ROLE_LABELS, type AppRole } from "@/lib/auth/permissions"
+
+export type UserRow = {
+  id: string
+  name: string
+  email: string
+  role: AppRole
+  status: "active" | "inactive"
+  createdAt: string
+  lastActivity?: string
+}
+
+type UsersTableProps = {
+  users: UserRow[]
+  onView: (user: UserRow) => void
+  onEdit: (user: UserRow) => void
+}
+
+const features = tableFeatures({
+  rowSortingFeature,
+  globalFilteringFeature,
+  columnFilteringFeature,
+  rowPaginationFeature,
+  sortedRowModel: createSortedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+})
+
+const helper = createColumnHelper<typeof features, UserRow>()
+
+function RoleBadge({ role }: { role: AppRole }) {
+  const variant =
+    role === "admin" ? "primary" : role === "manager" ? "warning" : "success"
+  return <Badge variant={variant}>{ROLE_LABELS[role]}</Badge>
+}
+
+function StatusBadge({ status }: { status: UserRow["status"] }) {
+  const active = status === "active"
+  return (
+    <Badge variant={active ? "success" : "neutral"}>
+      <span
+        className={`mr-1.5 h-1.5 w-1.5 rounded-full ${active ? "bg-success" : "bg-muted-foreground"}`}
+      />
+      {active ? "Actif" : "Désactivé"}
+    </Badge>
+  )
+}
+
+function SortHeader({ label, onToggle }: { label: string; onToggle: () => void }) {
+  return (
+    <Button variant="ghost" size="sm" className="-ml-3" onClick={onToggle}>
+      {label}
+      <ArrowUpDown className="size-4" aria-hidden />
+    </Button>
+  )
+}
+
+export function UsersTable({ users, onView, onEdit }: UsersTableProps) {
+  const [sorting, setSorting] = useState<SortingState>([])
+  const [globalFilter, setGlobalFilter] = useState("")
+  const [roleFilter, setRoleFilter] = useState("all")
+  const [statusFilter, setStatusFilter] = useState("all")
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+
+  const columns = helper.columns([
+    helper.accessor("name", {
+      header: ({ column }) => (
+        <SortHeader label="Utilisateur" onToggle={() => column.toggleSorting()} />
+      ),
+      cell: ({ row }) => {
+        const user = row.original
+        const initials = user.name
+          .split(" ")
+          .map((part) => part[0])
+          .join("")
+          .slice(0, 2)
+          .toUpperCase()
+        return (
+          <div className="flex items-center gap-3">
+            <Avatar>
+              <AvatarFallback>{initials || "?"}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+              <p className="truncate font-medium">{user.name}</p>
+              <p className="truncate text-xs text-muted-foreground">Membre SOCLE</p>
+            </div>
+          </div>
+        )
+      },
+    }),
+    helper.accessor("email", {
+      header: "Adresse e-mail",
+      cell: ({ row }) => <span className="text-sm text-muted-foreground">{row.original.email}</span>,
+    }),
+    helper.accessor("role", {
+      header: "Rôle",
+      cell: ({ row }) => <RoleBadge role={row.original.role} />,
+    }),
+    helper.accessor("status", {
+      header: "Statut",
+      cell: ({ row }) => <StatusBadge status={row.original.status} />,
+    }),
+    helper.accessor("createdAt", {
+      header: ({ column }) => (
+        <SortHeader label="Date d’inscription" onToggle={() => column.toggleSorting()} />
+      ),
+      cell: ({ row }) => <span className="text-sm text-muted-foreground">{row.original.createdAt}</span>,
+    }),
+    helper.accessor("lastActivity", {
+      header: "Dernière activité",
+      cell: ({ row }) => (
+        <span className="text-sm text-muted-foreground">{row.original.lastActivity || "Non disponible"}</span>
+      ),
+    }),
+    helper.display({
+      id: "actions",
+      header: () => <div className="text-right">Actions</div>,
+      cell: ({ row }) => {
+        const user = row.original
+        return (
+          <div className="flex justify-end gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              title="Voir les détails"
+              aria-label={`Voir ${user.name}`}
+              onClick={() => onView(user)}
+            >
+              <Eye className="size-4" aria-hidden />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              title="Modifier"
+              aria-label={`Modifier ${user.name}`}
+              onClick={() => onEdit(user)}
+            >
+              <Pencil className="size-4" aria-hidden />
+            </Button>
+
+          </div>
+        )
+      },
+    }),
+  ])
+
+  const table = useTable({
+    features,
+    columns,
+    data: users,
+    state: {
+      sorting,
+      globalFilter,
+      columnFilters: [
+        ...columnFilters,
+        ...(roleFilter !== "all" ? [{ id: "role", value: roleFilter }] : []),
+        ...(statusFilter !== "all" ? [{ id: "status", value: statusFilter }] : []),
+      ],
+    },
+    onSortingChange: setSorting,
+    onGlobalFilterChange: setGlobalFilter,
+    onColumnFiltersChange: setColumnFilters,
+    globalFilterFn: (row, _columnId, filterValue) => {
+      const user = row.original
+      const search = String(filterValue).toLowerCase()
+      return [user.name, user.email, ROLE_LABELS[user.role], user.email]
+        .some((value) => value.toLowerCase().includes(search))
+    },
+    initialState: { pagination: { pageIndex: 0, pageSize: 5 } },
+  })
+
+  const filteredCount = table.getFilteredRowModel().rows.length
+  const pageIndex = table.state.pagination.pageIndex
+  const pageSize = table.state.pagination.pageSize
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 md:flex-row md:items-center">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input
+            placeholder="Rechercher un utilisateur..."
+            value={globalFilter}
+            onChange={(event) => setGlobalFilter(event.target.value)}
+            className="pl-10"
+            aria-label="Rechercher un utilisateur"
+          />
+        </div>
+        <select
+          value={roleFilter}
+          onChange={(event) => setRoleFilter(event.target.value)}
+          className="h-11 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="Filtrer par rôle"
+        >
+          <option value="all">Tous les rôles</option>
+          <option value="admin">{ROLE_LABELS.admin}</option>
+          <option value="manager">{ROLE_LABELS.manager}</option>
+          <option value="operator">{ROLE_LABELS.operator}</option>
+        </select>
+        <select
+          value={statusFilter}
+          onChange={(event) => setStatusFilter(event.target.value)}
+          className="h-11 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="Filtrer par statut"
+        >
+          <option value="all">Tous les statuts</option>
+          <option value="active">Actifs</option>
+          <option value="inactive">Désactivés</option>
+        </select>
+      </div>
+
+      <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
+          <Table>
+            <TableHeader className="bg-muted/50">
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id} className="hover:bg-transparent">
+                  {headerGroup.headers.map((header) => (
+                    <TableHead key={header.id}>
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(header.column.columnDef.header, header.getContext())}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow key={row.id}>
+                    {row.getAllCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={columns.length} className="h-40 text-center">
+                    <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                      <Users className="size-8" aria-hidden />
+                      <p className="font-medium">Aucun utilisateur trouvé</p>
+                      <p className="text-xs">Modifiez votre recherche ou vos filtres.</p>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+
+        <div className="flex flex-col gap-3 border-t border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground">
+            {filteredCount === 0
+              ? "Aucun utilisateur"
+              : `Affichage de ${pageIndex * pageSize + 1} à ${Math.min(
+                  (pageIndex + 1) * pageSize,
+                  filteredCount
+                )} sur ${filteredCount} utilisateurs`}
+          </p>
+          <div className="flex items-center gap-2">
+            <select
+              value={pageSize}
+              onChange={(event) => table.setPageSize(Number(event.target.value))}
+              className="h-11 rounded-md border border-input bg-background px-2 text-sm"
+              aria-label="Nombre de lignes par page"
+            >
+              {[5, 10, 20, 50].map((size) => (
+                <option key={size} value={size}>
+                  {size} / page
+                </option>
+              ))}
+            </select>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => table.previousPage()}
+              disabled={!table.getCanPreviousPage()}
+              aria-label="Page précédente"
+            >
+              <ChevronLeft className="size-4" aria-hidden />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => table.nextPage()}
+              disabled={!table.getCanNextPage()}
+              aria-label="Page suivante"
+            >
+              <ChevronRight className="size-4" aria-hidden />
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
