@@ -146,8 +146,14 @@ export function FmsCamionsBoard({ rows, canCreate, statuts, filters }: { rows: F
           <Dialog.Portal>
             <Dialog.Backdrop className={MODAL_BACKDROP_CLASS} />
             <Dialog.Popup className={MODAL_POPUP_CLASS}>
-              <Dialog.Title className="text-lg font-semibold">{viewing.identifiantInterne || "Camion"}</Dialog.Title>
-              <Dialog.Description className="mt-1 text-sm text-muted-foreground">Détails du véhicule + citerne.</Dialog.Description>
+              <div className="flex items-start gap-3">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Truck className="size-5" /></span>
+                <div className="min-w-0 flex-1">
+                  <Dialog.Title className="truncate text-lg font-semibold">{viewing.identifiantInterne || "Camion"}</Dialog.Title>
+                  <p className="truncate text-sm text-muted-foreground">{[viewing.marque, viewing.modele].filter(Boolean).join(" ") || "—"}</p>
+                </div>
+                <StatutBadge statut={viewing.statut} />
+              </div>
               <dl className="mt-5 grid gap-3 sm:grid-cols-2">
                 <D label="Immatriculation" v={viewing.immatriculation} />
                 <D label="Marque / modèle" v={[viewing.marque, viewing.modele].filter(Boolean).join(" ")} />
