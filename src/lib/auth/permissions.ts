@@ -1,6 +1,5 @@
 export type AppRole = "admin" | "manager" | "operator"
 
-export const APP_ROLES: AppRole[] = ["admin", "manager", "operator"]
 
 export const ROLE_LABELS: Record<AppRole, string> = {
   admin: "Administrateur",

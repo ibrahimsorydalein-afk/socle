@@ -724,4 +724,11 @@ lint 0 (warnings nettoyés), build OK, 17/17.
 - **Corrections guides** : `design_system.md` (Inter définitif, `oklch`, sidebar, combiné, écarts), `03_identite...` (impl + combiné honnête), `specialisations/02` (Inter), `07_regles` (combiné + `has_permission` + FMS), `04_priorites` (FMS prioritaire + gate), `modules.md`, **`AGENTS.md`**.
 - **Nouveau `resources/11_fms_hydrocarbure.md`.** 
 - `src/lib/constants.ts` `APP_PRIMARY_COLOR` `#2563eb`→**`#3478f6`**. 
-- **Non contourné** : `socle-validate-module` + `validation_cas_reel` + module flag + RLS + `has_permission`. 
+- **Non contourné** : `socle-validate-module` + `validation_cas_reel` + module flag + RLS + `has_permission`.
+
+## 2026-12-02 — Socle cleanup + revue sécurité + tests
+
+- **(a) finir socle** : retrait `canView*`, `hasAtLeastRole`, `isAppRole`, `canManage*`, `ROLE_RANK`, `APP_ROLES`; `assignPermission`, `PermissionModal`, `PermissionsAdmin`, `userPermissionSchema`, `rolePermissionSchema`, `permissionKeySchema`, `permissions.action`, `validation/permissions`, `permissions-admin`, `permission-modal`; **`permissions-table` gardé**. `app_role`→roles. 
+- **permission-based** `can()`+`has_permission`, tests ajustés. 
+- **`socle-code-review`** + **`socle-verify`**. 
+- **`socle-validate-module` A-001** : Candidat + cas réel non rempli → NON VALIDÉ.
