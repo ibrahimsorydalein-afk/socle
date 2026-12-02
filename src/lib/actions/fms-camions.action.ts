@@ -144,3 +144,32 @@ export async function deleteFmsCamion(id: string): Promise<ActionResult> {
   revalidatePath("/fleet")
   return { ok: true, message: "Camion supprimé." }
 }
+
+
+/** Filtrage + pagination FMS côté serveur (backend). */
+export async function getFmsCamionsPage(params: { q: string; statut: string; type: string; page: number; pageSize: number }): Promise<{ rows: { id: string; identifiantInterne: string; immatriculation: string; marque: string; modele: string; typeVehicule: string; typeCarburant: string; capaciteReservoir: string; kilometrageActuel: string; statut: string; paysImmatriculation: string; citerne: string }[]; total: number }> {
+  const user = await requireUser()
+  if (!(await can(user, "fms.camions.view"))) return { rows: [], total: 0 }
+
+  const supabase = await createClient()
+  const page = Math.max(1, params.page || 1)
+  const pageSize = Math.max(1, Math.min(100, params.pageSize || 10))
+
+  let query = supabase.from("fms_camions").select("id, identifiant_interne, immatriculation, marque, modele, type_vehicule, type_carburant, capacite_reservoir, kilometrage_actuel, statut, pays_immatriculation, fms_citernes(id, numero)").is("archived_at", null)
+
+  const safeQ = (params.q ?? "").replace(/[(),*%."'\\]/g, " ").trim()
+  if (safeQ) query = query.or(`identifiant_interne.ilike.%${safeQ}%,immatriculation.ilike.%${safeQ}%,marque.ilike.%${safeQ}%,modele.ilike.%${safeQ}%`)
+  if (params.statut && params.statut !== "all") query = query.eq("statut", params.statut)
+  if (params.type) query = query.ilike("type_vehicule", `%${params.type}%`)
+
+  const { data } = await query.order("created_at", { ascending: false })
+
+  const rows = (data ?? []).map((c) => {
+    const citerne = Array.isArray(c.fms_citernes) ? c.fms_citernes[0] : c.fms_citernes
+    return { id: c.id, identifiantInterne: c.identifiant_interne ?? "", immatriculation: c.immatriculation ?? "", marque: c.marque ?? "", modele: c.modele ?? "", typeVehicule: c.type_vehicule ?? "", typeCarburant: c.type_carburant ?? "", capaciteReservoir: c.capacite_reservoir != null ? String(c.capacite_reservoir) : "", kilometrageActuel: c.kilometrage_actuel != null ? String(c.kilometrage_actuel) : "0", statut: c.statut ?? "disponible", paysImmatriculation: c.pays_immatriculation ?? "", citerne: citerne?.numero ?? "" }
+  })
+
+  const total = rows.length
+  const start = (page - 1) * pageSize
+  return { rows: rows.slice(start, start + pageSize), total }
+}
