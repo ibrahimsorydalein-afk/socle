@@ -23,7 +23,7 @@ function StatutBadge({ statut }: { statut: string }) {
   return <Badge variant={variant}>{STATUT_LABELS[statut] ?? statut}</Badge>
 }
 
-type Row = { id: string; identifiantInterne: string; immatriculation: string; marque: string; modele: string; typeVehicule: string; typeCarburant: string; capaciteReservoir: string; kilometrageActuel: string; statut: string; paysImmatriculation: string; citerne: string }
+type Row = { id: string; identifiantInterne: string; immatriculation: string; marque: string; modele: string; typeVehicule: string; typeCarburant: string; capaciteReservoir: string; kilometrageActuel: string; statut: string; paysImmatriculation: string; citerne: string; citerneId: string }
 
 export function FmsCamionsBoard({ canCreate, statuts, citernes }: { canCreate: boolean; statuts: string[]; citernes?: { id: string; numero: string }[] }) {
   // Filtrage + pagination CÔTÉ SERVEUR + seul tableau bouge (useTransition), pas reload page.
@@ -127,8 +127,8 @@ export function FmsCamionsBoard({ canCreate, statuts, citernes }: { canCreate: b
                 </select>
                 <Input name="capaciteReservoir" type="number" step="0.01" placeholder="Capacité réservoir carburant" /><Input name="kilometrageActuel" type="number" step="0.01" placeholder="Kilométrage" />
                 <Input name="paysImmatriculation" placeholder="Pays immatriculation" />
-                <select name="fmsCiterneId" defaultValue="" className="h-11 rounded-md border border-input bg-background px-3 text-sm" aria-label="Citerne">
-                  <option value="">Citerne…</option>{(citernes ?? []).map((c) => <option key={c.id} value={c.id}>{c.numero || c.id}</option>)}
+                <select name="fmsCiterneId" defaultValue="" className="h-11 rounded-md border border-input bg-background px-3 text-sm" aria-label="Citerne associée">
+                  <option value="">Aucune citerne</option>{(citernes ?? []).map((c) => <option key={c.id} value={c.id}>{c.numero || c.id}</option>)}
                 </select>
                 <select name="statut" defaultValue="disponible" className="h-11 rounded-md border border-input bg-background px-3 text-sm">{statuts.map((s) => <option key={s} value={s}>{STATUT_LABELS[s] ?? s}</option>)}</select>
               </div>
@@ -144,7 +144,7 @@ export function FmsCamionsBoard({ canCreate, statuts, citernes }: { canCreate: b
         <Dialog.Root open={true} onOpenChange={() => setEditing(null)}><Dialog.Portal><Dialog.Backdrop className={MODAL_BACKDROP_CLASS} /><Dialog.Popup className={MODAL_POPUP_CLASS}>
           <Dialog.Title className="text-lg font-semibold">Modifier {editing.identifiantInterne || "camion"}</Dialog.Title>
           <form action={async (fd) => { await updateFmsCamion(editing.id, fd); setEditing(null); startActing(async () => {}) }} className="mt-5 space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2"><Input name="identifiantInterne" defaultValue={editing.identifiantInterne} /><Input name="immatriculation" defaultValue={editing.immatriculation} /><Input name="marque" defaultValue={editing.marque} /><Input name="modele" defaultValue={editing.modele} /><Input name="kilometrageActuel" type="number" step="0.01" defaultValue={editing.kilometrageActuel} /><select name="fmsCiterneId" className="h-11 rounded-md border border-input bg-background px-3 text-sm" aria-label="Citerne"><option value="">Citerne…</option>{(citernes ?? []).map((c) => <option key={c.id} value={c.id}>{c.numero || c.id}</option>)}</select><select name="statut" defaultValue={editing.statut} className="h-11 rounded-md border border-input bg-background px-3 text-sm">{statuts.map((s) => <option key={s} value={s}>{STATUT_LABELS[s] ?? s}</option>)}</select></div>
+            <div className="grid gap-3 sm:grid-cols-2"><Input name="identifiantInterne" defaultValue={editing.identifiantInterne} /><Input name="immatriculation" defaultValue={editing.immatriculation} /><Input name="marque" defaultValue={editing.marque} /><Input name="modele" defaultValue={editing.modele} /><Input name="kilometrageActuel" type="number" step="0.01" defaultValue={editing.kilometrageActuel} /><select name="fmsCiterneId" defaultValue={editing.citerneId} className="h-11 rounded-md border border-input bg-background px-3 text-sm" aria-label="Citerne associée"><option value="">Aucune citerne</option>{(citernes ?? []).map((c) => <option key={c.id} value={c.id}>{c.numero || c.id}</option>)}</select><select name="statut" defaultValue={editing.statut} className="h-11 rounded-md border border-input bg-background px-3 text-sm">{statuts.map((s) => <option key={s} value={s}>{STATUT_LABELS[s] ?? s}</option>)}</select></div>
             <div className="flex justify-end gap-2"><Button type="button" variant="secondary" size="sm" className="min-h-11" onClick={() => setEditing(null)}>Annuler</Button><Button type="submit" variant="primary" size="sm" className="min-h-11">Enregistrer</Button></div>
           </form>
         </Dialog.Popup></Dialog.Portal></Dialog.Root>

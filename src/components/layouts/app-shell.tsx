@@ -15,14 +15,14 @@ type NavEntry = {
   icon: NavIcon
   category: string
   permission: string
-  children?: { href: string; label: string }[]
+  children?: { href: string; label: string; icon: NavIcon }[]
 }
 
 const NAV: NavEntry[] = [
   { href: "/dashboard", label: "Tableau de bord", icon: "dashboard", category: "Espace de travail", permission: "dashboard.view" },
   { href: "/fleet", label: "Flotte", icon: "fleet", category: "Gestion métier", permission: "fms.camions.view", children: [
-    { href: "/fleet", label: "Camions" },
-    { href: "/fleet/citernes", label: "Citernes" },
+    { href: "/fleet", label: "Camions", icon: "camions" },
+    { href: "/fleet/citernes", label: "Citernes", icon: "citernes" },
   ] },
   { href: "/users", label: "Utilisateurs", icon: "users", category: "Administration", permission: "users.manage" },
   { href: "/settings", label: "Paramètres", icon: "settings", category: "Administration", permission: "settings.manage" },

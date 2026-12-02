@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { Container, Plus, Pencil, Eye } from "lucide-react"
+import { Plus, Pencil, Eye, Trash2 } from "lucide-react"
 import { Dialog } from "@base-ui/react/dialog"
 
 import { Button } from "@/components/ui/button"
@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { createFmsCiterne, updateFmsCiterne, deleteFmsCiterne } from "@/lib/actions/fms-camions.action"
 import { MODAL_BACKDROP_CLASS, MODAL_POPUP_CLASS, MODAL_POPUP_SM_CLASS } from "@/components/ui/dialog-styles"
 
-export type CiterneRow = { id: string; numero: string; capaciteTotale: string; nombreCompartiments: string; equipements: string; conformite: string }
+export type CiterneRow = { id: string; numero: string; capaciteTotale: string; nombreCompartiments: string; equipements: string; conformite: string; camion: string }
 
 export function CiternesBoard({ rows, canCreate, canUpdate, canDelete }: { rows: CiterneRow[]; canCreate: boolean; canUpdate: boolean; canDelete: boolean }) {
   const [creating, setCreating] = useState(false)
@@ -29,15 +29,15 @@ export function CiternesBoard({ rows, canCreate, canUpdate, canDelete }: { rows:
       {canCreate && <div className="flex justify-end"><Button type="button" variant="primary" className="min-h-11" onClick={() => setCreating(true)}><Plus className="size-4" />Nouvelle citerne</Button></div>}
 
       <div className="overflow-x-auto rounded-lg border border-border bg-card shadow-sm"><Table>
-        <TableHeader className="bg-muted/50"><TableRow className="hover:bg-transparent"><TableHead>N° citerne</TableHead><TableHead>Capacité</TableHead><TableHead>Compartiments</TableHead><TableHead>Équipements</TableHead><TableHead>Conformité</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
+        <TableHeader className="bg-muted/50"><TableRow className="hover:bg-transparent"><TableHead>N° citerne</TableHead><TableHead>Capacité</TableHead><TableHead>Compartiments</TableHead><TableHead>Équipements</TableHead><TableHead>Conformité</TableHead><TableHead>Camion</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
         <TableBody>
-          {rows.length === 0 ? <TableRow className="hover:bg-transparent"><TableCell colSpan={6} className="h-32 text-center text-muted-foreground">Aucune citerne.</TableCell></TableRow> :
+          {rows.length === 0 ? <TableRow className="hover:bg-transparent"><TableCell colSpan={7} className="h-32 text-center text-muted-foreground">Aucune citerne.</TableCell></TableRow> :
             rows.map((c) => <TableRow key={c.id}>
-              <TableCell className="font-medium">{c.numero || "—"}</TableCell><TableCell>{c.capaciteTotale || "—"}</TableCell><TableCell>{c.nombreCompartiments || "—"}</TableCell><TableCell>{c.equipements || "—"}</TableCell><TableCell><Badge variant={c.conformite ? "success" : "neutral"}>{c.conformite || "—"}</Badge></TableCell>
+              <TableCell className="font-medium">{c.numero || "—"}</TableCell><TableCell>{c.capaciteTotale || "—"}</TableCell><TableCell>{c.nombreCompartiments || "—"}</TableCell><TableCell>{c.equipements || "—"}</TableCell><TableCell><Badge variant={c.conformite ? "success" : "neutral"}>{c.conformite || "—"}</Badge></TableCell><TableCell className="text-muted-foreground">{c.camion || "—"}</TableCell>
               <TableCell className="text-right"><div className="flex justify-end gap-1">
                 <Button variant="ghost" size="icon" title="Voir" aria-label={`Voir ${c.numero}`} onClick={() => setViewing(c)}><Eye className="size-4" /></Button>
                 {canUpdate && <Button variant="ghost" size="icon" title="Modifier" aria-label={`Modifier ${c.numero}`} onClick={() => setEditing(c)}><Pencil className="size-4" /></Button>}
-                {canDelete && <Button variant="ghost" size="icon" title="Supprimer" aria-label={`Supprimer ${c.numero}`} onClick={() => setDeleting(c)}><Container className="size-4" /></Button>}
+                {canDelete && <Button variant="ghost" size="icon" title="Supprimer" aria-label={`Supprimer ${c.numero}`} onClick={() => setDeleting(c)}><Trash2 className="size-4" /></Button>}
               </div></TableCell>
             </TableRow>)}
         </TableBody>
@@ -69,7 +69,7 @@ export function CiternesBoard({ rows, canCreate, canUpdate, canDelete }: { rows:
       {viewing && (
         <Dialog.Root open={true} onOpenChange={() => setViewing(null)}><Dialog.Portal><Dialog.Backdrop className={MODAL_BACKDROP_CLASS} /><Dialog.Popup className={MODAL_POPUP_CLASS}>
           <Dialog.Title className="text-lg font-semibold">Citerne {viewing.numero || "—"}</Dialog.Title>
-          <dl className="mt-5 grid gap-3 sm:grid-cols-2"><D label="N° citerne" v={viewing.numero} /><D label="Capacité totale" v={viewing.capaciteTotale} /><D label="Compartiments" v={viewing.nombreCompartiments} /><D label="Équipements" v={viewing.equipements} /><D label="Conformité" v={viewing.conformite} /></dl>
+          <dl className="mt-5 grid gap-3 sm:grid-cols-2"><D label="N° citerne" v={viewing.numero} /><D label="Capacité totale" v={viewing.capaciteTotale} /><D label="Compartiments" v={viewing.nombreCompartiments} /><D label="Équipements" v={viewing.equipements} /><D label="Conformité" v={viewing.conformite} /><D label="Camion associé" v={viewing.camion} /></dl>
           <div className="mt-5 flex justify-end"><Button type="button" variant="secondary" size="sm" className="min-h-11" onClick={() => setViewing(null)}>Fermer</Button></div>
         </Dialog.Popup></Dialog.Portal></Dialog.Root>
       )}

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Boxes, Container, KeyRound, LayoutDashboard, ScrollText, Settings, ShieldCheck, Truck, Users } from "lucide-react"
+import { KeyRound, LayoutDashboard, Route, ScrollText, Settings, ShieldUser, Trailer, Truck, Users } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -16,10 +16,10 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   settings: Settings,
   audit: ScrollText,
   permissions: KeyRound,
-  roles: ShieldCheck,
-  fleet: Boxes,
+  roles: ShieldUser,
+  fleet: Route,
   camions: Truck,
-  citernes: Container,
+  citernes: Trailer,
 }
 
 type NavLinkProps = {
@@ -50,7 +50,7 @@ export function NavLink({ href, label, icon, tone = "light" }: NavLinkProps) {
             : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
       )}
     >
-      <Icon className="size-4 shrink-0" aria-hidden />
+      <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
       <span className="whitespace-nowrap">{label}</span>
     </Link>
   )

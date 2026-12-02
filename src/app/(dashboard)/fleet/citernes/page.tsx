@@ -13,8 +13,21 @@ export default async function CiternesPage() {
   const supabase = await createClient()
   const { data } = await supabase.from("fms_citernes").select("id, numero, capacite_totale, nombre_compartiments, equipements, conformite, created_at").is("archived_at", null).order("created_at", { ascending: false })
 
+  // Camion actuellement associé à chaque citerne (fms_camions.fms_citerne_id).
+  const { data: camions } = await supabase
+    .from("fms_camions")
+    .select("id, identifiant_interne, immatriculation, fms_citerne_id")
+    .is("archived_at", null)
+
+  const camionByCiterne = new Map<string, string>()
+  for (const camion of camions ?? []) {
+    if (camion.fms_citerne_id) {
+      camionByCiterne.set(camion.fms_citerne_id, camion.immatriculation || camion.identifiant_interne || "")
+    }
+  }
+
   const rows: CiterneRow[] = (data ?? []).map((c) => ({
-    id: c.id, numero: c.numero ?? "", capaciteTotale: c.capacite_totale != null ? String(c.capacite_totale) : "", nombreCompartiments: c.nombre_compartiments != null ? String(c.nombre_compartiments) : "", equipements: c.equipements ?? "", conformite: c.conformite ?? "",
+    id: c.id, numero: c.numero ?? "", capaciteTotale: c.capacite_totale != null ? String(c.capacite_totale) : "", nombreCompartiments: c.nombre_compartiments != null ? String(c.nombre_compartiments) : "", equipements: c.equipements ?? "", conformite: c.conformite ?? "", camion: camionByCiterne.get(c.id) ?? "",
   }))
 
   const canCreate = await can(user, "fms.citernes.create")

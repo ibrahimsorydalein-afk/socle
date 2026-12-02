@@ -153,7 +153,7 @@ export async function deleteFmsCamion(id: string): Promise<ActionResult> {
 
 
 /** Filtrage + pagination FMS côté serveur (backend). */
-export async function getFmsCamionsPage(params: { q: string; statut: string; type: string; page: number; pageSize: number }): Promise<{ rows: { id: string; identifiantInterne: string; immatriculation: string; marque: string; modele: string; typeVehicule: string; typeCarburant: string; capaciteReservoir: string; kilometrageActuel: string; statut: string; paysImmatriculation: string; citerne: string }[]; total: number }> {
+export async function getFmsCamionsPage(params: { q: string; statut: string; type: string; page: number; pageSize: number }): Promise<{ rows: { id: string; identifiantInterne: string; immatriculation: string; marque: string; modele: string; typeVehicule: string; typeCarburant: string; capaciteReservoir: string; kilometrageActuel: string; statut: string; paysImmatriculation: string; citerne: string; citerneId: string }[]; total: number }> {
   const user = await requireUser()
   if (!(await can(user, "fms.camions.view"))) return { rows: [], total: 0 }
 
@@ -161,7 +161,7 @@ export async function getFmsCamionsPage(params: { q: string; statut: string; typ
   const page = Math.max(1, params.page || 1)
   const pageSize = Math.max(1, Math.min(100, params.pageSize || 10))
 
-  let query = supabase.from("fms_camions").select("id, identifiant_interne, immatriculation, marque, modele, type_vehicule, type_carburant, capacite_reservoir, kilometrage_actuel, statut, pays_immatriculation, fms_citernes(id, numero)").is("archived_at", null)
+  let query = supabase.from("fms_camions").select("id, identifiant_interne, immatriculation, marque, modele, type_vehicule, type_carburant, capacite_reservoir, kilometrage_actuel, statut, pays_immatriculation, fms_citerne_id, fms_citernes(id, numero)").is("archived_at", null)
 
   const safeQ = (params.q ?? "").replace(/[(),*%."'\\]/g, " ").trim()
   if (safeQ) query = query.or(`identifiant_interne.ilike.%${safeQ}%,immatriculation.ilike.%${safeQ}%,marque.ilike.%${safeQ}%,modele.ilike.%${safeQ}%`)
@@ -172,7 +172,7 @@ export async function getFmsCamionsPage(params: { q: string; statut: string; typ
 
   const rows = (data ?? []).map((c) => {
     const citerne = Array.isArray(c.fms_citernes) ? c.fms_citernes[0] : c.fms_citernes
-    return { id: c.id, identifiantInterne: c.identifiant_interne ?? "", immatriculation: c.immatriculation ?? "", marque: c.marque ?? "", modele: c.modele ?? "", typeVehicule: c.type_vehicule ?? "", typeCarburant: c.type_carburant ?? "", capaciteReservoir: c.capacite_reservoir != null ? String(c.capacite_reservoir) : "", kilometrageActuel: c.kilometrage_actuel != null ? String(c.kilometrage_actuel) : "0", statut: c.statut ?? "disponible", paysImmatriculation: c.pays_immatriculation ?? "", citerne: citerne?.numero ?? "" }
+    return { id: c.id, identifiantInterne: c.identifiant_interne ?? "", immatriculation: c.immatriculation ?? "", marque: c.marque ?? "", modele: c.modele ?? "", typeVehicule: c.type_vehicule ?? "", typeCarburant: c.type_carburant ?? "", capaciteReservoir: c.capacite_reservoir != null ? String(c.capacite_reservoir) : "", kilometrageActuel: c.kilometrage_actuel != null ? String(c.kilometrage_actuel) : "0", statut: c.statut ?? "disponible", paysImmatriculation: c.pays_immatriculation ?? "", citerne: citerne?.numero ?? "", citerneId: c.fms_citerne_id ?? "" }
   })
 
   const total = rows.length
@@ -191,7 +191,7 @@ const citerneSchema = z.object({
 
 export async function createFmsCiterne(formData: FormData): Promise<ActionResult> {
   const user = await requireUser()
-  if (!(await can(user, "fms.camions.create"))) return { ok: false, error: "Accès refusé." }
+  if (!(await can(user, "fms.citernes.create"))) return { ok: false, error: "Accès refusé." }
   const parsed = citerneSchema.safeParse({
     numero: formData.get("numero") ?? "", capaciteTotale: formData.get("capaciteTotale") || undefined,
     nombreCompartiments: formData.get("nombreCompartiments") || undefined, equipements: formData.get("equipements") ?? "", conformite: formData.get("conformite") ?? "",
