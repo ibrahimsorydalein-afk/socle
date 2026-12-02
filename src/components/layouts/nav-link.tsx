@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Container, KeyRound, LayoutDashboard, ScrollText, Settings, ShieldCheck, Truck, Users } from "lucide-react"
+import { Boxes, Container, KeyRound, LayoutDashboard, ScrollText, Settings, ShieldCheck, Truck, Users } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -17,7 +17,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   audit: ScrollText,
   permissions: KeyRound,
   roles: ShieldCheck,
-  fleet: Truck,
+  fleet: Boxes,
   camions: Truck,
   citernes: Container,
 }
