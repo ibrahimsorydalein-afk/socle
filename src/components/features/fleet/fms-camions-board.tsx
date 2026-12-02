@@ -43,21 +43,23 @@ export function FmsCamionsBoard({ rows, canCreate, statuts, filters }: { rows: F
 
   return (
     <div className="space-y-4">
-      {/* Filtres côté serveur (backend) en haut du tableau */}
-      <form method="get" className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 md:flex-row md:flex-wrap md:items-center">
-        <input name="q" defaultValue={filters.q} placeholder="Rechercher..." className="h-11 flex-1 rounded-md border border-input bg-background px-3 text-sm" aria-label="Rechercher" />
-        <select name="statut" defaultValue={filters.statut} className="h-11 rounded-md border border-input bg-background px-3 text-sm" aria-label="Filtrer statut">
-          <option value="all">Tous statuts</option>
-          {statuts.map((s) => <option key={s} value={s}>{STATUT_LABELS[s] ?? s}</option>)}
-        </select>
-        <input name="pays" defaultValue={filters.pays} placeholder="Pays immatriculation" className="h-11 rounded-md border border-input bg-background px-3 text-sm" aria-label="Pays immatriculation" />
-        <input name="type" defaultValue={filters.type} placeholder="Type véhicule" className="h-11 rounded-md border border-input bg-background px-3 text-sm" aria-label="Type véhicule" />
-        <button type="submit" className="inline-flex h-11 items-center justify-center rounded-md bg-secondary px-4 text-sm font-medium text-secondary-foreground hover:bg-secondary/80 border border-border">Filtrer</button>
-        <a href="/fleet" className="inline-flex h-11 items-center justify-center rounded-md px-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">Réinitialiser</a>
+      {/* Toolbar : filtres côté serveur + action */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <form method="get" className="flex flex-1 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <input name="q" defaultValue={filters.q} placeholder="Rechercher..." className="h-11 flex-1 rounded-md border border-input bg-background px-3 text-sm" aria-label="Rechercher" />
+          <select name="statut" defaultValue={filters.statut} className="h-11 rounded-md border border-input bg-background px-3 text-sm" aria-label="Filtrer statut">
+            <option value="all">Tous statuts</option>
+            {statuts.map((s) => <option key={s} value={s}>{STATUT_LABELS[s] ?? s}</option>)}
+          </select>
+          <input name="pays" defaultValue={filters.pays} placeholder="Pays immatriculation" className="h-11 rounded-md border border-input bg-background px-3 text-sm" aria-label="Pays immatriculation" />
+          <input name="type" defaultValue={filters.type} placeholder="Type véhicule" className="h-11 rounded-md border border-input bg-background px-3 text-sm" aria-label="Type véhicule" />
+          <button type="submit" className="inline-flex h-11 items-center justify-center rounded-md bg-secondary px-4 text-sm font-medium text-secondary-foreground hover:bg-secondary/80 border border-border">Filtrer</button>
+          <a href="/fleet" className="inline-flex h-11 items-center justify-center rounded-md px-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">Réinitialiser</a>
+        </form>
         {canCreate && (
-          <Button type="button" variant="primary" className="min-h-11" onClick={() => setOpen(true)}><Plus className="size-4" />Nouveau camion</Button>
+          <Button type="button" variant="primary" className="min-h-11 shrink-0" onClick={() => setOpen(true)}><Plus className="size-4" />Nouveau camion</Button>
         )}
-      </form>
+      </div>
 
       <div className="overflow-x-auto rounded-lg border border-border bg-card shadow-sm">
         <Table>
