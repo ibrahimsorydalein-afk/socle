@@ -86,7 +86,15 @@ export function FmsCamionsBoard({ rows, canCreate, statuts }: { rows: FmsCamionR
                   <Input name="modele" placeholder="Modèle" />
                   <Input name="anneeFabrication" type="number" placeholder="Année fabrication" />
                   <Input name="typeVehicule" placeholder="Type véhicule" />
-                  <Input name="typeCarburant" placeholder="Type carburant" />
+                  <select name="typeCarburant" defaultValue="" className="h-11 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Type de carburant du véhicule">
+                    <option value="">Type de carburant…</option>
+                    <option value="diesel">Diesel / Gasoil</option>
+                    <option value="essence">Essence</option>
+                    <option value="gpl">GPL</option>
+                    <option value="gnv">GNV</option>
+                    <option value="electrique">Électrique</option>
+                    <option value="hybride">Hybride</option>
+                  </select>
                   <Input name="capaciteReservoir" type="number" step="0.01" placeholder="Capacité réservoir carburant" />
                   <Input name="kilometrageActuel" type="number" step="0.01" placeholder="Kilométrage actuel" />
                   <Input name="paysImmatriculation" placeholder="Pays immatriculation" />
