@@ -14,11 +14,15 @@ type NavEntry = {
   icon: NavIcon
   category: string
   permission: string
+  children?: { href: string; label: string }[]
 }
 
 const NAV: NavEntry[] = [
   { href: "/dashboard", label: "Tableau de bord", icon: "dashboard", category: "Espace de travail", permission: "dashboard.view" },
-  { href: "/fleet", label: "Flotte", icon: "fleet", category: "Gestion métier", permission: "fms.camions.view" },
+  { href: "/fleet", label: "Flotte", icon: "fleet", category: "Gestion métier", permission: "fms.camions.view", children: [
+    { href: "/fleet", label: "Camions" },
+    { href: "/fleet/citernes", label: "Citernes" },
+  ] },
   { href: "/users", label: "Utilisateurs", icon: "users", category: "Administration", permission: "users.manage" },
   { href: "/settings", label: "Paramètres", icon: "settings", category: "Administration", permission: "settings.manage" },
   { href: "/audit", label: "Audit", icon: "audit", category: "Administration", permission: "audit.view" },
@@ -87,7 +91,16 @@ export async function AppShell({
                 {group.category}
               </p>
               {group.items.map((item) => (
-                <NavLink key={item.href} tone="dark" {...item} />
+                <div key={item.href} className="space-y-1">
+                  <NavLink tone="dark" {...item} />
+                  {item.children && item.children.length > 0 && (
+                    <div className="ml-4 space-y-1 border-l border-sidebar-border pl-2">
+                      {item.children.map((child) => (
+                        <NavLink key={child.href} tone="dark" href={child.href} label={child.label} icon={item.icon} />
+                      ))}
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
           ))}
