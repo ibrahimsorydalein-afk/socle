@@ -123,6 +123,55 @@ export type Database = {
           },
         ]
       }
+      fms_citerne_affectations: {
+        Row: {
+          camion_id: string
+          citerne_id: string
+          created_at: string
+          created_by: string | null
+          date_debut: string
+          date_fin: string | null
+          id: string
+          motif: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          camion_id: string
+          citerne_id: string
+          created_at?: string
+          created_by?: string | null
+          date_debut?: string
+          date_fin?: string | null
+          id?: string
+          motif?: string | null
+        }
+        Update: {
+          camion_id?: string
+          citerne_id?: string
+          created_at?: string
+          created_by?: string | null
+          date_debut?: string
+          date_fin?: string | null
+          id?: string
+          motif?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fms_citerne_affectations_camion_id_fkey"
+            columns: ["camion_id"]
+            isOneToOne: false
+            referencedRelation: "fms_camions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fms_citerne_affectations_citerne_id_fkey"
+            columns: ["citerne_id"]
+            isOneToOne: false
+            referencedRelation: "fms_citernes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fms_citernes: {
         Row: {
           archived_at: string | null
@@ -130,10 +179,14 @@ export type Database = {
           conformite: string | null
           created_at: string
           created_by: string | null
+          date_mise_en_service: string | null
           equipements: string | null
           id: string
           nombre_compartiments: number | null
           numero: string | null
+          numero_serie: string | null
+          pays_immatriculation: string | null
+          statut: string
           updated_at: string
         }
         ComputedFields: never
@@ -143,10 +196,14 @@ export type Database = {
           conformite?: string | null
           created_at?: string
           created_by?: string | null
+          date_mise_en_service?: string | null
           equipements?: string | null
           id?: string
           nombre_compartiments?: number | null
           numero?: string | null
+          numero_serie?: string | null
+          pays_immatriculation?: string | null
+          statut?: string
           updated_at?: string
         }
         Update: {
@@ -155,10 +212,14 @@ export type Database = {
           conformite?: string | null
           created_at?: string
           created_by?: string | null
+          date_mise_en_service?: string | null
           equipements?: string | null
           id?: string
           nombre_compartiments?: number | null
           numero?: string | null
+          numero_serie?: string | null
+          pays_immatriculation?: string | null
+          statut?: string
           updated_at?: string
         }
         Relationships: []
@@ -425,6 +486,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      fms_affecter_citerne: {
+        Args: { p_camion_id: string; p_citerne_id: string; p_motif?: string }
+        Returns: undefined
+      }
+      fms_archiver_citerne: {
+        Args: { p_citerne_id: string }
+        Returns: undefined
+      }
       has_permission: {
         Args: { p_permission: string; p_user: string }
         Returns: boolean

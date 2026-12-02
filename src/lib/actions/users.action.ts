@@ -93,6 +93,27 @@ export async function updateUserProfile(
     return { ok: false, error: "Vous ne pouvez pas vous désactiver vous-même." }
   }
 
+  const supabase = await createClient()
+
+  // Anti-prise de contrôle : un rôle délégué avec `users.manage` ne doit pas
+  // pouvoir modifier un compte administrateur ni changer l'email d'un autre
+  // utilisateur (vecteur de réinitialisation de mot de passe → takeover).
+  const targetIsSelf = userId === actor.id
+  if (!targetIsSelf) {
+    const { data: target } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", userId)
+      .maybeSingle()
+
+    if (target?.role === "admin" && actor.role !== "admin") {
+      return { ok: false, error: "Seul un administrateur peut modifier un compte administrateur." }
+    }
+    if (email && email.trim() && actor.role !== "admin") {
+      return { ok: false, error: "Seul un administrateur peut modifier l’email d’un autre utilisateur." }
+    }
+  }
+
   // Email (auth) + profil (nom/rôle/état). Modification concerne tout.
   if (email && email.trim()) {
     const adminClient = createAdminClient()
@@ -101,8 +122,6 @@ export async function updateUserProfile(
     })
     if (emailError) return { ok: false, error: "Mise à jour de l’email impossible." }
   }
-
-  const supabase = await createClient()
 
   // Le rôle doit exister et être actif (source de vérité : table roles).
   const { data: roleRow } = await supabase

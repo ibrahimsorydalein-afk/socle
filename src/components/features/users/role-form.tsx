@@ -8,6 +8,7 @@ import { type AppRole } from "@/lib/auth/permissions"
 import { useRoles, ROLE_LABEL } from "@/lib/auth/use-roles"
 import { Alert } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { Select } from "@/components/ui/select"
 
 type RoleFormProps = {
   userId: string
@@ -25,18 +26,18 @@ export function RoleForm({ userId, userName, currentRole }: RoleFormProps) {
       <label className="sr-only" htmlFor={`role-${userId}`}>
         Rôle de {userName}
       </label>
-      <select
+      <Select
         id={`role-${userId}`}
         name="role"
         defaultValue={currentRole}
-        className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto sm:min-w-36"
+        className="sm:min-w-36"
       >
         {roles.map((role) => (
           <option key={role.key} value={role.key}>
             {ROLE_LABEL(roles, role.key)}
           </option>
         ))}
-      </select>
+      </Select>
       <Button
         type="submit"
         variant="secondary"

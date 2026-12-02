@@ -6,6 +6,7 @@ import { Dialog } from "@base-ui/react/dialog"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 import { Alert } from "@/components/ui/alert"
 import { createUser } from "@/lib/actions/users.action"
 import { useRoles, ROLE_LABEL } from "@/lib/auth/use-roles"
@@ -56,11 +57,10 @@ export function UserCreateModal() {
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="create-role" className="text-sm font-medium">Rôle</label>
-                    <select
+                    <Select
                       id="create-role"
                       name="role"
                       defaultValue="operator"
-                      className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {roles.map((role) => (
                         <option key={role.key} value={role.key}>{ROLE_LABEL(roles, role.key)}</option>
@@ -68,7 +68,7 @@ export function UserCreateModal() {
                       {loading && <option disabled>Chargement…</option>}
                       {error && <option disabled>Erreur de chargement</option>}
                       {!loading && !error && roles.length === 0 && <option disabled>Aucun rôle actif</option>}
-                    </select>
+                    </Select>
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="create-jobTitle" className="text-sm font-medium">Poste</label>

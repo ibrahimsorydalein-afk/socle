@@ -27,7 +27,15 @@ export default async function FleetPage() {
   if (!(await can(user, "fms.camions.view"))) return <AccessDenied />
 
   const supabase = await createClient()
-  const { data: citernes } = await supabase.from("fms_citernes").select("id, numero").is("archived_at", null).order("numero")
+  const { data: citernes } = await supabase.from("fms_citernes").select("id, numero, statut").is("archived_at", null).order("numero")
+  const { data: camions } = await supabase.from("fms_camions").select("fms_citerne_id").is("archived_at", null)
+
+  // Côté serveur : seules les citernes libres et disponibles sont proposées.
+  const montees = new Set((camions ?? []).map((c) => c.fms_citerne_id).filter((id): id is string => Boolean(id)))
+  const citernesLibres = (citernes ?? [])
+    .filter((c) => c.statut === "disponible" && !montees.has(c.id))
+    .map((c) => ({ id: c.id, numero: c.numero ?? "" }))
+
   const canCreate = await can(user, "fms.camions.create")
 
   return (
@@ -38,7 +46,7 @@ export default async function FleetPage() {
           <p className="mt-1 text-muted-foreground">Gérer vos véhicules et leurs citernes.</p>
         </div>
       </header>
-      <FmsCamionsBoard canCreate={canCreate} statuts={[...FMS_CAMION_STATUTS]} citernes={(citernes ?? []).map((c) => ({ id: c.id, numero: c.numero ?? "" }))} />
+      <FmsCamionsBoard canCreate={canCreate} statuts={[...FMS_CAMION_STATUTS]} citernes={citernesLibres} />
     </div>
   )
 }

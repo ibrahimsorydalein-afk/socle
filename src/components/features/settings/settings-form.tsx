@@ -7,6 +7,7 @@ import { updateSettings } from "@/lib/actions/settings.action"
 import { Alert } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 
 type Props = {
   instanceName: string
@@ -51,16 +52,15 @@ export function SettingsForm({ instanceName, contactEmail, locale }: Props) {
         <label htmlFor="locale" className="text-sm font-medium">
           Langue
         </label>
-        <select
+        <Select
           id="locale"
           name="locale"
           defaultValue={locale}
-          className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <option value="fr-GN">Français (Guinée)</option>
           <option value="fr-FR">Français (France)</option>
           <option value="en">English</option>
-        </select>
+        </Select>
       </div>
 
       {state && !state.ok && <Alert variant="error">{state.error}</Alert>}

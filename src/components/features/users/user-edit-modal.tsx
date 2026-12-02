@@ -8,6 +8,7 @@ import { MODAL_BACKDROP_CLASS, MODAL_POPUP_CLASS } from "@/components/ui/dialog-
 import type { UserRow } from "@/components/features/users/users-table"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 import { Alert } from "@/components/ui/alert"
 import { updateUserProfile } from "@/lib/actions/users.action"
 import { useRoles, ROLE_LABEL } from "@/lib/auth/use-roles"
@@ -56,11 +57,10 @@ export function UserEditModal({
 
               <div className="space-y-2">
                 <label htmlFor="edit-role" className="text-sm font-medium">Rôle</label>
-                <select
+                <Select
                   id="edit-role"
                   name="role"
                   defaultValue={user.role}
-                  className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {roles.map((role) => (
                     <option key={role.key} value={role.key}>{ROLE_LABEL(roles, role.key)}</option>
@@ -68,7 +68,7 @@ export function UserEditModal({
                   {loading && <option disabled>Chargement…</option>}
                   {error && <option disabled>Erreur de chargement</option>}
                   {!loading && !error && roles.length === 0 && <option disabled>Aucun rôle actif</option>}
-                </select>
+                </Select>
               </div>
 
               <label className="flex min-h-11 items-end gap-2 pb-2 text-sm font-medium">

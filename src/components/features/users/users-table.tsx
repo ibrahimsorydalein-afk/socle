@@ -16,6 +16,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 import {
   Table,
   TableBody,
@@ -171,10 +172,9 @@ export function UsersTable({
             aria-label="Rechercher un utilisateur"
           />
         </div>
-        <select
+        <Select
           value={filters.role}
           onChange={(event) => onFiltersChange({ ...filters, role: event.target.value })}
-          className="h-11 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Filtrer par rôle"
         >
           <option value="all">Tous les rôles</option>
@@ -185,17 +185,16 @@ export function UsersTable({
           ]).map((r) => (
             <option key={r.key} value={r.key}>{r.name}</option>
           ))}
-        </select>
-        <select
+        </Select>
+        <Select
           value={filters.status}
           onChange={(event) => onFiltersChange({ ...filters, status: event.target.value })}
-          className="h-11 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Filtrer par statut"
         >
           <option value="all">Tous les statuts</option>
           <option value="active">Actifs</option>
           <option value="inactive">Désactivés</option>
-        </select>
+        </Select>
         <Button type="button" variant="secondary" size="sm" className="min-h-11" onClick={onApplyFilters} disabled={pending}>
           Filtrer
         </Button>
@@ -255,14 +254,13 @@ export function UsersTable({
               : `Affichage de ${pageIndex * pageSize + 1} à ${Math.min((pageIndex + 1) * pageSize, totalCount)} sur ${totalCount}`}
           </p>
           <div className="flex items-center gap-2">
-            <select
+            <Select
               value={pageSize}
               onChange={(event) => onPageSizeChange(Number(event.target.value))}
-              className="h-11 rounded-md border border-input bg-background px-2 text-sm"
               aria-label="Nombre de lignes par page"
             >
               {[5, 10, 20, 50].map((size) => (<option key={size} value={size}>{size} / page</option>))}
-            </select>
+            </Select>
             <Button variant="outline" size="icon" onClick={() => onPageChange(pageIndex - 1)} disabled={pageIndex <= 0} aria-label="Page précédente">
               <ChevronLeft className="size-4" aria-hidden />
             </Button>

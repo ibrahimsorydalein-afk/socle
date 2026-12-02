@@ -748,3 +748,86 @@ lint 0 (warnings nettoyés), build OK, 17/17.
 - re-test live opérateur/admin/anon RLS `has_permission`. 
 - `lint`0 `build`OK `tests`13/13. 
 - `socle-validate-module` NON VALIDÉ; `module_flags` `B-002` OFF; `fms.camions.*` `has_permission`. 
+
+## 2026-12-02 — FMS Module 2.1 : affectation citerne ↔ camion + statuts citerne
+
+### Données / sécurité
+- Migration `0007_fms_citerne_affectations.sql` (appliquée + rejouable) :
+  - `fms_citernes` : `statut` (`disponible`,`montee`,`en_maintenance`,`immobilisee`,`hors_service`), `numero_serie`, `pays_immatriculation`, `date_mise_en_service`.
+  - `fms_citerne_affectations` : historique des périodes de montage (`date_debut`, `date_fin`, `motif`, `created_by`). **1 affectation active max par citerne et par camion** (index uniques partiels `where date_fin is null`).
+  - RLS : lecture si `fms.camions.view` **ou** `fms.citernes.view` ; **aucune policy insert/update/delete** → écritures uniquement trigger/RPC `security definer`.
+  - Trigger `fms_sync_citerne_affectation` sur `fms_camions.fms_citerne_id` : clôture l'affectation du camion, crée la nouvelle, synchronise `montee`/`disponible` sans écraser maintenance/immobilisation.
+  - RPC `fms_affecter_citerne(p_citerne_id, p_camion_id, p_motif)` : `fms.camions.update`, déplacement de citerne, **refus si le camion cible porte déjà une autre citerne** (`Ce camion a déjà une citerne`), audit `fms_citerne_affect`.
+  - RPC `fms_archiver_citerne` : soft delete (détache + `archived_at`), historique conservé (RG12), audit `fms_citerne_delete`.
+  - Permissions `fms.citernes.*` + RLS citernes alignées dans le repo ; allowlist audit mise à jour.
+
+### UI
+- `/fleet/citernes` : page serveur qui prépare **côté serveur** `camionsLibres` (camions actifs, sans citerne et identifiables) + historique, puis `CiternesBoard`.
+- `CiternesBoard` : recherche + filtre statut + pagination **côté serveur** via `getFmsCiternesPage` (seul le tableau se rafraîchit), colonne Statut/badge, modales créer/modifier/détail/supprimer (poubelle), historique sans tableau imbriqué.
+- UI découpée pour rester maintenable : `citernes-board.tsx` (liste/filtres), `citernes-dialogs.tsx` (modales), `citernes-shared.tsx` (badge/format), `citernes-types.ts` (types).
+- Modale « Affecter à un camion » : options = **camions actifs (disponible/affecte_mission/en_mission), sans citerne et identifiables**, calculées **côté serveur** ; le camion actuel reste affiché en information + bouton Détacher mais n'est **jamais proposé** ; message si aucun camion disponible ; erreurs affichées.
+- Contrôle serveur en base (`fms_affecter_citerne`) : refus `Camion non actif ou non identifié` pour tout camion inactif ou sans immatriculation/identifiant interne, même en forgeant la requête.
+- `/fleet` : les options « Citerne associée » ne proposent **que les citernes libres et disponibles** (calcul serveur) ; à l'édition, la citerne actuelle est rajoutée. Contrôle serveur équivalent dans `createFmsCamion`/`updateFmsCamion` (camion actif + identifié, citerne disponible). Erreurs de mise à jour désormais affichées (plus de fermeture silencieuse), modale de création fermée + tableau rafraîchi après succès.
+- Formulaire citerne : **conformité en select** (`Conforme`, `Non conforme`, `À vérifier`, vide = non renseignée) et **équipements en cases à cocher** (catalogue `FMS_CITERNE_EQUIPEMENTS`, valeurs existantes conservées à l'édition). Stockage texte normalisé (`", "`).
+- Nouveau composant `src/components/ui/select.tsx` : select natif aligné sur `Input` (même hauteur, focus, `text-foreground`) + chevron visible. Utilisé pour statut, conformité et choix du camion ; à la création, la conformité affiche « Sélectionner la conformité… » au lieu d'une valeur par défaut ambiguë.
+
+### Preuves
+- `pnpm lint` → 0 ; `pnpm build` → OK ; `pnpm test` → 13/13.
+- Live admin : affectation, déplacement, clôture d'historique, unicité active, refus insert direct (`42501`), détachement, refus « camion déjà lié », filtrage serveur des camions libres.
+- Live admin (contrôle actif) : camion `hors_service` sans nom absent des options ; affectation vers ce camion refusée (`Camion non actif ou non identifié`) ; camion actif **sans nom** temporairement passé `disponible` → affectation refusée ; camion actif identifié → affectation OK ; statut du camion sans nom restauré `hors_service`.
+- Live opérateur : RPC affectation refusée (`Accès refusé`), historique illisible (RLS).
+- Données de test nettoyées (affectations + audit de test supprimés, statuts remis à `disponible`).
+
+### Limites / à faire
+- `socle-validate-module` reste **NON VALIDÉ** ; `module_flags B-002` **OFF** ; non prod ; `validation_cas_reel` à renseigner.
+- Pas encore : documents citerne/chauffeur + blocages (Module 4), BL/tournées (Module 5), tests navigateur complets.
+
+## 2026-12-02 — Revue sécurité (injection / rôles / cookies / secrets) + durcissement `0008`
+
+### Objectif
+Demande explicite : vérifier les failles (injection, modification de rôle, cookies, clés présentes dans le code) **avant** de démarrer le module suivant.
+
+### Failles corrigées
+- **Forge d'audit (critique)** : `anon` **et** `authenticated` pouvaient exécuter `public.log_audit_event` → insertion arbitraire dans `audit_events` (fausse trace RG09, acteur nul). Preuve avant correctif : `anon log_audit_event` → `no-error`, ligne créée avec `actor_id = null`.
+- **Exécution de fonctions internes par `anon`** : `has_permission` et `is_admin` étaient exécutables sans authentification (énumération de permissions, surface inutile).
+- Correctif `supabase/migrations/0008_security_hardening.sql` (appliquée) :
+  - `revoke all on function public.log_audit_event(...) from public, anon, authenticated` → réservé `postgres, service_role`.
+  - Nouvelle `public.log_audit_event_as(p_actor, ...)` `security definer`, **réservée à `service_role`**, allowlist d'actions conservée.
+  - `revoke all on function public.has_permission(uuid,text), public.is_admin() from public, anon`.
+  - ACL vérifiées : `has_permission`/`is_admin` → `postgres, authenticated, service_role` ; `log_audit_event`/`log_audit_event_as` → `postgres, service_role`.
+- `src/lib/audit/server.ts` : l'acteur est **résolu côté serveur** via `getUser()` puis écrit par `createAdminClient().rpc("log_audit_event_as")` ; plus aucun appel client à `log_audit_event`.
+- `src/lib/actions/users.action.ts` : garde anti-takeover — un rôle délégué `users.manage` **non admin** ne peut ni modifier un compte `admin`, ni changer l'email d'un autre utilisateur (vecteur reset mot de passe).
+
+### Preuves dynamiques (live, après correctif)
+- `anon` : `has_permission`, `is_admin`, `log_audit_event` → `42501:permission denied for function …`.
+- `operator` : forge audit → `42501` ; auto-promotion admin / auto-désactivation → bloquées `P0001:Champs privilegies non modifiables par cet utilisateur` (rôle/état inchangés) ; changement du rôle admin → 0 ligne ; insert `roles`/`fms_camions` → `42501` ; `set_role_permissions` → `P0001:Acces refuse`.
+- `service_role` : `log_audit_event_as` → OK.
+- `fms_affecter_citerne` après révocation : **OK**, historique d'affectation créé, audit interne `fms_citerne_affect` présent (chaîne `security definer` intacte).
+- Routes : `anon /api/roles` → `401` ; `anon /fleet` → `307 /login?next=%2Ffleet`.
+
+### Scan statique
+- Aucun secret réel dans les fichiers suivis (`git grep` JWT `eyJ…`, `sb_secret_`, `sbp_`, `sk_live`, `AKIA`, `BEGIN …`) : 0 résultat ; `.env.local` jamais commité ; `.env.example` = placeholders only.
+- Aucun `dangerouslySetInnerHTML`, `eval`, `new Function`, SQL brut ; appels Supabase paramétrés ; `.or()` FMS assaini.
+- `getUser()` utilisé pour l'autorisation serveur (jamais `getSession()`).
+- Headers vérifiés sur `/login` : CSP, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy, COOP, CORP, HSTS.
+
+### UI — vérification navigateur headless (Chrome CDP)
+- Pages `/fleet`, `/fleet/citernes`, `/users`, `/settings` + modale « Nouveau camion » + mobile 390 px : aucun `<select>` natif hors `src/components/ui/select.tsx`.
+- Dropdowns : `appearance:none`, texte sombre `lab(6.11…)`, fond clair `lab(99.42…)`, chevron visible, hauteur 44 px.
+- Aucune erreur runtime ; mobile sans overflow horizontal (`scrollWidth = 390 = innerWidth`).
+- Captures : `/private/var/folders/…/opencode/socle-sec/` (non lisibles par le modèle, vérifiées via mesures DOM).
+
+### Findings non corrigés (à traiter avant prod)
+- **Cookie auth** `sb-…-auth-token` : `httpOnly=false` (comportement standard `@supabase/ssr`), `secure=false` en dev http ; risque XSS résiduel → à durcir/documenter (candidat : session serveur ou rotation courte + CSP sans `unsafe-inline`).
+- **CSP** : `script-src 'self' 'unsafe-inline' 'unsafe-eval'` → à resserrer avec nonces/hashes avant prod.
+- `profiles_select_authenticated using(true)` : expose `phone/job_title/department` à tout authentifié.
+- RLS `roles` exige `roles.manage` alors que `manager` possède `roles.read` → `getRoles()` renvoie 0 pour manager.
+- `roles.manage` = superadmin de fait : `set_role_permissions` n'interdit pas d'accorder n'importe quelle permission à un rôle.
+- `getUsersPage` s'appuie sur `listUsers()` non paginé (coût/limite à grande échelle).
+- `deleteRole` sans audit.
+- Pas de rate-limit login visible.
+
+### Vérifications finales
+- `pnpm lint` → 0 ; `pnpm test` → 13/13 ; `pnpm build` → OK (Turbopack, 14 pages).
+- Scripts temporaires `.tmp-*.mjs` supprimés.
+- `socle-validate-module` reste **NON VALIDÉ** ; `module_flags B-002` **OFF** ; non prod ; `validation_cas_reel` à renseigner.
