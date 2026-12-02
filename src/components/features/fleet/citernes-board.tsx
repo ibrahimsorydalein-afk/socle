@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { Plus, Pencil, Eye } from "lucide-react"
+import { Container, Plus, Pencil, Eye } from "lucide-react"
 import { Dialog } from "@base-ui/react/dialog"
 
 import { Button } from "@/components/ui/button"
@@ -37,7 +37,7 @@ export function CiternesBoard({ rows, canCreate, canUpdate, canDelete }: { rows:
               <TableCell className="text-right"><div className="flex justify-end gap-1">
                 <Button variant="ghost" size="icon" title="Voir" aria-label={`Voir ${c.numero}`} onClick={() => setViewing(c)}><Eye className="size-4" /></Button>
                 {canUpdate && <Button variant="ghost" size="icon" title="Modifier" aria-label={`Modifier ${c.numero}`} onClick={() => setEditing(c)}><Pencil className="size-4" /></Button>}
-                {canDelete && <Button variant="ghost" size="icon" title="Supprimer" aria-label={`Supprimer ${c.numero}`} onClick={() => setDeleting(c)}>✕</Button>}
+                {canDelete && <Button variant="ghost" size="icon" title="Supprimer" aria-label={`Supprimer ${c.numero}`} onClick={() => setDeleting(c)}><Container className="size-4" /></Button>}
               </div></TableCell>
             </TableRow>)}
         </TableBody>

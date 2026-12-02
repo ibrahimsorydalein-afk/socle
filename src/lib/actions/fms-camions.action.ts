@@ -47,6 +47,8 @@ export async function createFmsCamion(_prev: ActionResult | undefined, formData:
 
   const d = parsed.data
   const supabase = await createClient()
+  const citerneRaw = formData.get("fmsCiterneId")
+  const citerneId = typeof citerneRaw === "string" && /^[0-9a-f-]{36}$/.test(citerneRaw) ? citerneRaw : null
   const { data: created, error } = await supabase.from("fms_camions").insert({
     identifiant_interne: d.identifiantInterne || null,
     immatriculation: d.immatriculation || null,
@@ -60,6 +62,7 @@ export async function createFmsCamion(_prev: ActionResult | undefined, formData:
     kilometrage_actuel: d.kilometrageActuel ?? 0,
     pays_immatriculation: d.paysImmatriculation || null,
     statut: d.statut,
+    fms_citerne_id: citerneId,
     created_by: user.id,
   }).select("id").single()
 
@@ -90,6 +93,8 @@ export async function updateFmsCamion(id: string, formData: FormData): Promise<A
 
   const d = parsed.data
   const supabase = await createClient()
+  const citerneRaw = formData.get("fmsCiterneId")
+  const citerneId = typeof citerneRaw === "string" ? (citerneRaw === "" ? null : (/^[0-9a-f-]{36}$/.test(citerneRaw) ? citerneRaw : null)) : undefined
   const { error } = await supabase.from("fms_camions").update({
     ...(d.identifiantInterne !== undefined ? { identifiant_interne: d.identifiantInterne || null } : {}),
     ...(d.immatriculation !== undefined ? { immatriculation: d.immatriculation || null } : {}),
@@ -97,6 +102,7 @@ export async function updateFmsCamion(id: string, formData: FormData): Promise<A
     ...(d.modele !== undefined ? { modele: d.modele || null } : {}),
     ...(d.kilometrageActuel !== undefined ? { kilometrage_actuel: d.kilometrageActuel } : {}),
     ...(d.statut !== undefined ? { statut: d.statut } : {}),
+    ...(citerneId !== undefined ? { fms_citerne_id: citerneId } : {}),
   }).eq("id", id)
 
   if (error) return { ok: false, error: "Mise à jour impossible." }
