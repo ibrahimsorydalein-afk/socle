@@ -1,5 +1,4 @@
 import { AccessDenied } from "@/components/features/auth/access-denied"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { PermissionsTable } from "@/components/features/permissions/permissions-table"
 import { can } from "@/lib/auth/can"
 import { getPermissions } from "@/lib/auth/roles"
@@ -23,28 +22,17 @@ export default async function PermissionsPage() {
         </p>
       </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Catalogue</CardTitle>
-          <CardDescription>
-            {permissions.length} permission{permissions.length > 1 ? "s" : ""}. Aucune création /
-            modification / suppression depuis l’interface.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <PermissionsTable
-            rows={permissions.map((p) => ({
-              id: p.id,
-              key: p.key,
-              name: p.name,
-              resource: p.resource,
-              action: p.action,
-              description: p.description,
-              createdAt: p.createdAt ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "short" }).format(new Date(p.createdAt)) : "—",
-            }))}
-          />
-        </CardContent>
-      </Card>
+      <PermissionsTable
+        rows={permissions.map((p) => ({
+          id: p.id,
+          key: p.key,
+          name: p.name,
+          resource: p.resource,
+          action: p.action,
+          description: p.description,
+          createdAt: p.createdAt ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "short" }).format(new Date(p.createdAt)) : "—",
+        }))}
+      />
     </div>
   )
 }
