@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Blocks, LogOut } from "lucide-react"
 
 import { NavLink, type NavIcon } from "@/components/layouts/nav-link"
+import { FlotteNav } from "@/components/layouts/flotte-nav"
 import { UserMenu } from "@/components/layouts/user-menu"
 import { Button } from "@/components/ui/button"
 import { can } from "@/lib/auth/can"
@@ -91,16 +92,11 @@ export async function AppShell({
                 {group.category}
               </p>
               {group.items.map((item) => (
-                <div key={item.href} className="space-y-1">
-                  <NavLink tone="dark" {...item} />
-                  {item.children && item.children.length > 0 && (
-                    <div className="ml-4 space-y-1 border-l border-sidebar-border pl-2">
-                      {item.children.map((child) => (
-                        <NavLink key={child.href} tone="dark" href={child.href} label={child.label} icon={item.icon} />
-                      ))}
-                    </div>
-                  )}
-                </div>
+                item.children && item.children.length > 0 ? (
+                  <FlotteNav key={item.href} href={item.href} label={item.label} icon={item.icon} items={item.children} />
+                ) : (
+                  <NavLink key={item.href} tone="dark" {...item} />
+                )
               ))}
             </div>
           ))}

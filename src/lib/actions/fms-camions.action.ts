@@ -173,3 +173,52 @@ export async function getFmsCamionsPage(params: { q: string; statut: string; typ
   const start = (page - 1) * pageSize
   return { rows: rows.slice(start, start + pageSize), total }
 }
+
+
+const citerneSchema = z.object({
+  numero: z.string().trim().max(80).optional().or(z.literal("")),
+  capaciteTotale: z.coerce.number().min(0).optional(),
+  nombreCompartiments: z.coerce.number().int().min(0).optional(),
+  equipements: z.string().trim().max(500).optional().or(z.literal("")),
+  conformite: z.string().trim().max(200).optional().or(z.literal("")),
+})
+
+export async function createFmsCiterne(formData: FormData): Promise<ActionResult> {
+  const user = await requireUser()
+  if (!(await can(user, "fms.camions.create"))) return { ok: false, error: "Accès refusé." }
+  const parsed = citerneSchema.safeParse({
+    numero: formData.get("numero") ?? "", capaciteTotale: formData.get("capaciteTotale") || undefined,
+    nombreCompartiments: formData.get("nombreCompartiments") || undefined, equipements: formData.get("equipements") ?? "", conformite: formData.get("conformite") ?? "",
+  })
+  if (!parsed.success) return { ok: false, error: "Valeurs invalides." }
+  const d = parsed.data
+  const supabase = await createClient()
+  const { error } = await supabase.from("fms_citernes").insert({
+    numero: d.numero || null, capacite_totale: d.capaciteTotale ?? null, nombre_compartiments: d.nombreCompartiments ?? null, equipements: d.equipements || null, conformite: d.conformite || null, created_by: user.id,
+  })
+  if (error) return { ok: false, error: "Création impossible." }
+  await logAudit("fms_citerne_create", "fms_citernes", undefined, {})
+  revalidatePath("/fleet/citernes")
+  return { ok: true, message: "Citerne créée." }
+}
+
+export async function updateFmsCiterne(id: string, formData: FormData): Promise<ActionResult> {
+  const user = await requireUser()
+  if (!(await can(user, "fms.camions.update"))) return { ok: false, error: "Accès refusé." }
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { ok: false, error: "Citerne invalide." }
+  const parsed = citerneSchema.safeParse({
+    numero: formData.get("numero") ?? undefined, capaciteTotale: formData.get("capaciteTotale") || undefined,
+    nombreCompartiments: formData.get("nombreCompartiments") || undefined, equipements: formData.get("equipements") ?? undefined, conformite: formData.get("conformite") ?? undefined,
+  })
+  if (!parsed.success) return { ok: false, error: "Valeurs invalides." }
+  const d = parsed.data
+  const supabase = await createClient()
+  const { error } = await supabase.from("fms_citernes").update({
+    ...(d.numero !== undefined ? { numero: d.numero || null } : {}), ...(d.capaciteTotale !== undefined ? { capacite_totale: d.capaciteTotale } : {}),
+    ...(d.nombreCompartiments !== undefined ? { nombre_compartiments: d.nombreCompartiments } : {}), ...(d.equipements !== undefined ? { equipements: d.equipements || null } : {}), ...(d.conformite !== undefined ? { conformite: d.conformite || null } : {}),
+  }).eq("id", id)
+  if (error) return { ok: false, error: "Mise à jour impossible." }
+  await logAudit("fms_citerne_update", "fms_citernes", id, {})
+  revalidatePath("/fleet/citernes")
+  return { ok: true, message: "Citerne mise à jour." }
+}
