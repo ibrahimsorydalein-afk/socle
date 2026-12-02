@@ -69,3 +69,78 @@ export async function createFmsCamion(_prev: ActionResult | undefined, formData:
   revalidatePath("/fleet")
   return { ok: true, message: "Camion créé." }
 }
+
+
+const camionUpdateSchema = camionSchema.partial()
+
+export async function updateFmsCamion(id: string, formData: FormData): Promise<ActionResult> {
+  const user = await requireUser()
+  if (!(await can(user, "fms.camions.update"))) return { ok: false, error: "Accès refusé." }
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { ok: false, error: "Camion invalide." }
+
+  const parsed = camionUpdateSchema.safeParse({
+    identifiantInterne: formData.get("identifiantInterne") ?? undefined,
+    immatriculation: formData.get("immatriculation") ?? undefined,
+    marque: formData.get("marque") ?? undefined,
+    modele: formData.get("modele") ?? undefined,
+    kilometrageActuel: formData.get("kilometrageActuel") || undefined,
+    statut: formData.get("statut") || undefined,
+  })
+  if (!parsed.success) return { ok: false, error: "Valeurs invalides." }
+
+  const d = parsed.data
+  const supabase = await createClient()
+  const { error } = await supabase.from("fms_camions").update({
+    ...(d.identifiantInterne !== undefined ? { identifiant_interne: d.identifiantInterne || null } : {}),
+    ...(d.immatriculation !== undefined ? { immatriculation: d.immatriculation || null } : {}),
+    ...(d.marque !== undefined ? { marque: d.marque || null } : {}),
+    ...(d.modele !== undefined ? { modele: d.modele || null } : {}),
+    ...(d.kilometrageActuel !== undefined ? { kilometrage_actuel: d.kilometrageActuel } : {}),
+    ...(d.statut !== undefined ? { statut: d.statut } : {}),
+  }).eq("id", id)
+
+  if (error) return { ok: false, error: "Mise à jour impossible." }
+  await logAudit("fms_camion_update", "fms_camions", id, { ...d })
+  revalidatePath("/fleet")
+  return { ok: true, message: "Camion mis à jour." }
+}
+
+/** Désactiver (immobiliser) un camion. */
+export async function deactivateFmsCamion(id: string): Promise<ActionResult> {
+  const user = await requireUser()
+  if (!(await can(user, "fms.camions.update"))) return { ok: false, error: "Accès refusé." }
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { ok: false, error: "Camion invalide." }
+  const supabase = await createClient()
+  const { error } = await supabase.from("fms_camions").update({ statut: "hors_service" }).eq("id", id)
+  if (error) return { ok: false, error: "Désactivation impossible." }
+  await logAudit("fms_camion_update", "fms_camions", id, { statut: "hors_service" })
+  revalidatePath("/fleet")
+  return { ok: true, message: "Camion désactivé." }
+}
+
+/** Archiver (suppression logique). */
+export async function archiveFmsCamion(id: string): Promise<ActionResult> {
+  const user = await requireUser()
+  if (!(await can(user, "fms.camions.update"))) return { ok: false, error: "Accès refusé." }
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { ok: false, error: "Camion invalide." }
+  const supabase = await createClient()
+  const { error } = await supabase.from("fms_camions").update({ archived_at: new Date().toISOString() }).eq("id", id)
+  if (error) return { ok: false, error: "Suppression impossible." }
+  await logAudit("fms_camion_archive", "fms_camions", id, {})
+  revalidatePath("/fleet")
+  return { ok: true, message: "Camion supprimé." }
+}
+
+
+/** Suppression dure (protégée). Préférer archiver. */
+export async function deleteFmsCamion(id: string): Promise<ActionResult> {
+  const user = await requireUser()
+  if (!(await can(user, "fms.camions.delete"))) return { ok: false, error: "Accès refusé." }
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { ok: false, error: "Camion invalide." }
+  const supabase = await createClient()
+  const { error } = await supabase.from("fms_camions").delete().eq("id", id)
+  if (error) return { ok: false, error: "Suppression impossible." }
+  await logAudit("fms_camion_delete", "fms_camions", id, {})
+  revalidatePath("/fleet")
+  return { ok: true, message: "Camion supprimé." }
+}
