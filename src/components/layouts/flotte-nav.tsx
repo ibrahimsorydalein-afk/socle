@@ -38,7 +38,7 @@ export function FlotteNav({
       {open && (
         <div className="ml-4 space-y-1 border-l border-sidebar-border pl-2">
           {items.map((c) => (
-            <NavLink key={c.href} tone="dark" href={c.href} label={c.label} icon="fleet" />
+            <NavLink key={c.href} tone="dark" href={c.href} label={c.label} icon={c.href.includes("citernes") ? "citernes" : "camions"} />
           ))}
         </div>
       )}

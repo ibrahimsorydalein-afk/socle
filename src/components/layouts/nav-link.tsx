@@ -2,12 +2,12 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { KeyRound, LayoutDashboard, ScrollText, Settings, ShieldCheck, Truck, Users } from "lucide-react"
+import { Container, KeyRound, LayoutDashboard, ScrollText, Settings, ShieldCheck, Truck, Users } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-export type NavIcon = "dashboard" | "users" | "settings" | "audit" | "permissions" | "roles" | "fleet"
+export type NavIcon = "dashboard" | "users" | "settings" | "audit" | "permissions" | "roles" | "fleet" | "camions" | "citernes"
 export type NavTone = "light" | "dark"
 
 const ICONS: Record<NavIcon, LucideIcon> = {
@@ -18,6 +18,8 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   permissions: KeyRound,
   roles: ShieldCheck,
   fleet: Truck,
+  camions: Truck,
+  citernes: Container,
 }
 
 type NavLinkProps = {

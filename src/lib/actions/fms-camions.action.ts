@@ -204,7 +204,7 @@ export async function createFmsCiterne(formData: FormData): Promise<ActionResult
 
 export async function updateFmsCiterne(id: string, formData: FormData): Promise<ActionResult> {
   const user = await requireUser()
-  if (!(await can(user, "fms.camions.update"))) return { ok: false, error: "Accès refusé." }
+  if (!(await can(user, "fms.citernes.update"))) return { ok: false, error: "Accès refusé." }
   if (!/^[0-9a-f-]{36}$/.test(id)) return { ok: false, error: "Citerne invalide." }
   const parsed = citerneSchema.safeParse({
     numero: formData.get("numero") ?? undefined, capaciteTotale: formData.get("capaciteTotale") || undefined,
@@ -221,4 +221,17 @@ export async function updateFmsCiterne(id: string, formData: FormData): Promise<
   await logAudit("fms_citerne_update", "fms_citernes", id, {})
   revalidatePath("/fleet/citernes")
   return { ok: true, message: "Citerne mise à jour." }
+}
+
+
+export async function deleteFmsCiterne(id: string): Promise<ActionResult> {
+  const user = await requireUser()
+  if (!(await can(user, "fms.citernes.delete"))) return { ok: false, error: "Accès refusé." }
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { ok: false, error: "Citerne invalide." }
+  const supabase = await createClient()
+  const { error } = await supabase.from("fms_citernes").delete().eq("id", id)
+  if (error) return { ok: false, error: "Suppression impossible." }
+  await logAudit("fms_citerne_update", "fms_citernes", id, { deleted: true })
+  revalidatePath("/fleet/citernes")
+  return { ok: true, message: "Citerne supprimée." }
 }

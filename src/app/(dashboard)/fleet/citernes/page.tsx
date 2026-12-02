@@ -8,7 +8,7 @@ export const metadata = { title: "Citernes — Flotte" }
 
 export default async function CiternesPage() {
   const user = await requireUser()
-  if (!(await can(user, "fms.camions.view"))) return <AccessDenied />
+  if (!(await can(user, "fms.citernes.view"))) return <AccessDenied />
 
   const supabase = await createClient()
   const { data } = await supabase.from("fms_citernes").select("id, numero, capacite_totale, nombre_compartiments, equipements, conformite, created_at").is("archived_at", null).order("created_at", { ascending: false })
@@ -17,8 +17,8 @@ export default async function CiternesPage() {
     id: c.id, numero: c.numero ?? "", capaciteTotale: c.capacite_totale != null ? String(c.capacite_totale) : "", nombreCompartiments: c.nombre_compartiments != null ? String(c.nombre_compartiments) : "", equipements: c.equipements ?? "", conformite: c.conformite ?? "",
   }))
 
-  const canCreate = await can(user, "fms.camions.create")
-  const canUpdate = await can(user, "fms.camions.update")
+  const canCreate = await can(user, "fms.citernes.create")
+  const canUpdate = await can(user, "fms.citernes.update")
 
   return (
     <div className="space-y-6">
