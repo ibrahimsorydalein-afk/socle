@@ -739,4 +739,12 @@ lint 0 (warnings nettoyés), build OK, 17/17.
 - migration `0006` + appliquée + types. `fms_camions` + `fms_citernes` MODULE 2 + statuts RG + `archived_at` + `set_updated_at` + FK + `fms.camions.*` + RLS `has_permission` + `module_flags`. audit `fms_*`. 
 - `fms-camions.action` `createFmsCamion` admin/`can`, Zod, `has_permission`, audit. `/fleet`, `FmsCamionsBoard` (users-style + icônes + no-nested + modal + statuts + états). nav. 
 - sécurité live opérateur/admin/anon + `has_permission` + RLS + check. 
+- `lint`0 `build`OK `tests`13/13.
+
+## 2026-12-02 — socle-security-review + socle-verify FMS + seed fms.camions.*
+
+- `socle-security-review` + `socle-verify`. 
+- seed `fms.camions.view/create/update/delete/manage` `role_permissions` admin. 
+- re-test live opérateur/admin/anon RLS `has_permission`. 
 - `lint`0 `build`OK `tests`13/13. 
+- `socle-validate-module` NON VALIDÉ; `module_flags` `B-002` OFF; `fms.camions.*` `has_permission`. 
