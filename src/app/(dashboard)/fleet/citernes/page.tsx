@@ -19,11 +19,12 @@ export default async function CiternesPage() {
 
   const canCreate = await can(user, "fms.citernes.create")
   const canUpdate = await can(user, "fms.citernes.update")
+  const canDelete = await can(user, "fms.citernes.delete")
 
   return (
     <div className="space-y-6">
       <header><h1 className="text-3xl font-semibold tracking-tight">Citernes</h1><p className="mt-1 text-muted-foreground">Gérer les citernes.</p></header>
-      <CiternesBoard rows={rows} canCreate={canCreate} canUpdate={canUpdate} />
+      <CiternesBoard rows={rows} canCreate={canCreate} canUpdate={canUpdate} canDelete={canDelete} />
     </div>
   )
 }
