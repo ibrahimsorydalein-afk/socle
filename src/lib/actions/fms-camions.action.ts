@@ -7,18 +7,8 @@ import { can } from "@/lib/auth/can"
 import { logAudit } from "@/lib/audit/server"
 import { requireUser } from "@/lib/auth/session"
 import { createClient } from "@/lib/supabase/server"
+import { FMS_CAMION_STATUTS } from "@/lib/fms/statuts"
 import type { ActionResult } from "@/types/actions"
-
-export const FMS_CAMION_STATUTS = [
-  "disponible",
-  "affecte_mission",
-  "en_mission",
-  "attente_maintenance",
-  "en_reparation",
-  "immobilise_administratif",
-  "immobilise_technique",
-  "hors_service",
-] as const
 
 const camionSchema = z.object({
   identifiantInterne: z.string().trim().max(80).optional().or(z.literal("")),

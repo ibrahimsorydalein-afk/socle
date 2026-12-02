@@ -3,7 +3,7 @@ import { can } from "@/lib/auth/can"
 import { AccessDenied } from "@/components/features/auth/access-denied"
 import { createClient } from "@/lib/supabase/server"
 import { FmsCamionsBoard } from "@/components/features/fleet/fms-camions-board"
-import { FMS_CAMION_STATUTS } from "@/lib/actions/fms-camions.action"
+import { FMS_CAMION_STATUTS } from "@/lib/fms/statuts"
 
 export const metadata = { title: "Flotte — FMS" }
 
@@ -57,7 +57,7 @@ export default async function FleetPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-3xl font-semibold tracking-tight">Flotte — camions-citernes</h1>
-        <p className="mt-1 text-muted-foreground">FMS — gestion des véhicules. `has_permission`, RLS, audit. `module_flags` OFF.</p>
+        <p className="mt-1 text-muted-foreground">Gérer vos véhicules et leurs citernes.</p>
       </header>
       <FmsCamionsBoard rows={rows} canCreate={canCreate} statuts={[...FMS_CAMION_STATUTS]} />
     </div>
