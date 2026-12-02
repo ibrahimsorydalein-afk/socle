@@ -65,9 +65,11 @@ export default async function FleetPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight">Flotte</h1>
-        <p className="mt-1 text-muted-foreground">Gérer vos véhicules et leurs citernes.</p>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">Flotte</h1>
+          <p className="mt-1 text-muted-foreground">Gérer vos véhicules et leurs citernes.</p>
+        </div>
       </header>
       <FmsCamionsBoard rows={rows} canCreate={canCreate} statuts={[...FMS_CAMION_STATUTS]} filters={filters} />
     </div>
