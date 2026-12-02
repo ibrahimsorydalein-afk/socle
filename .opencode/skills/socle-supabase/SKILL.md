@@ -14,7 +14,7 @@ description: Utiliser pour toute proposition de schéma, migration SQL, politiqu
 
 ## Pré-condition
 
-Le module métier doit être **Validé** par un cas réel (voir `socle-validate-module`). Aucune table métier ne doit être créée pour un module « Candidat ».
+Le module métier doit être **Validé** par un cas réel (voir `socle-validate-module`). Aucune table métier ne doit être créée pour un module « Candidat », **SAUF** mode flexible `socle-validate-module` : l’utilisateur fournit une spécification détaillée + demande l’implémentation + recherche en ligne faite, **sans** marquer `VALIDÉ`, **sans** `module_flags` ON, **non prod**, `validation_cas_reel` à renseigner, `socle-supabase`+`socle-security-review` inchangées.
 
 ## Étapes
 

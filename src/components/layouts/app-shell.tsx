@@ -18,6 +18,7 @@ type NavEntry = {
 
 const NAV: NavEntry[] = [
   { href: "/dashboard", label: "Tableau de bord", icon: "dashboard", category: "Espace de travail", permission: "dashboard.view" },
+  { href: "/fleet", label: "Flotte", icon: "fleet", category: "Gestion métier", permission: "fms.camions.view" },
   { href: "/users", label: "Utilisateurs", icon: "users", category: "Administration", permission: "users.manage" },
   { href: "/settings", label: "Paramètres", icon: "settings", category: "Administration", permission: "settings.manage" },
   { href: "/audit", label: "Audit", icon: "audit", category: "Administration", permission: "audit.view" },

@@ -44,7 +44,8 @@
 - **FMS hydrocarbure (`resources/11_fms_hydrocarbure.md`) PRIORITAIRE** mais **ne pas réduire le socle SOCLE.** Module sectoriel, **pas app Django**. 
 - **DA HYBRID PREMIUM — D inchangée + renforcée** (`resources/design_system.md`, `resources/03_identite_visuelle_et_design_system.md`, `resources/specialisations/02-design-ux-ui.md`): **Inter**, tokens (pas hex dur composant), FR, responsive, WCAG AA, clair+sombre, 1 CTA, états, modal, **tableaux sans nesting**, navy sidebar. 
 - **Sécurité permission-based** `can()`/`has_permission`, `roles`+`permissions`, RLS, trigger, audit, `getUser`, Zod, service key serveur, `socle-security-review`. 
-- **Aucun module FMS sans `socle-validate-module` + `resources/validation_cas_reel.md`.** 
+- **Aucun module FMS sans `socle-validate-module`.**
+- **Mode flexible** : si l’utilisateur fournit une **spécification détaillée** + demande explicitement l’implémentation, **pas besoin de remplir `resources/validation_cas_reel.md`** + pas prototype jetable obligatoire ; **mais** faire **recherche supplémentaire en ligne** d’abord, **ne pas** marquer `VALIDÉ`, `module_flags` OFF, `validation_cas_reel` à renseigner, **ne pas inventer**, sécurité + `socle-*`. 
 
 ## 3. Documents de référence — à lire avant de coder
 

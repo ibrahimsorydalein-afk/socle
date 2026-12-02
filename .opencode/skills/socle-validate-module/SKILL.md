@@ -45,3 +45,16 @@ Dès qu’une demande concerne un module métier (A-001, A-002, A-003…), une n
 - Raisons : …
 - Prochaine action : …
 ```
+
+
+## Mode flexible explicite (ajout)
+
+- **Si l’utilisateur fournit une spécification détaillée** (cahier des charges, objectifs, périmètre, modules, règles métier, exemples) **et demande explicitement l’implémentation**, tu peux **commencer sans remplir `resources/validation_cas_reel.md`.**
+- **Ni cas réel validé, ni prototype jetable obligatoire** dans ce cas.
+- **Mais tu fais d’abord une recherche complémentaire en ligne** (websearch / webfetch) pour trouver **bonnes pratiques, modèles, suggestions** et vérifier cohérence, puis tu implémentes.
+- **Tu ne marques PAS `socle-validate-module` `VALIDÉ`.** Tu conserves statut **Candidat** + `module_flags` OFF + `validation_cas_reel` à renseigner + pilote réel à valider + prototype/non prod.
+- **Tu ne contournes pas** sécurité (`has_permission`, RLS, Zod, `getUser`, service key serveur, audit), `socle-security-review`, `socle-supabase`, `socle-design-review`, `socle-code-review`, `socle-verify`, `socle-context`.
+- **Tu ne renommes pas prototype.** Présenter ≠ module validé.
+- **Ne pas inventer** cas réel, client, chiffre, contrainte, règle métier, réglementation, densité/température hydrocarbure. 
+- **Si quelque chose n’est pas précisé, poser la question précise.**
+- **La décision `socle-validate-module` peut être `À CLARIFIER` + implémentation autorisée par l’utilisateur** (non `VALIDÉ` pour production).

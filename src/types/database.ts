@@ -45,6 +45,124 @@ export type Database = {
         }
         Relationships: []
       }
+      fms_camions: {
+        Row: {
+          agence_id: string | null
+          annee_fabrication: number | null
+          archived_at: string | null
+          capacite_reservoir: number | null
+          created_at: string
+          created_by: string | null
+          date_mise_en_circulation: string | null
+          fms_citerne_id: string | null
+          id: string
+          identifiant_interne: string | null
+          immatriculation: string | null
+          kilometrage_actuel: number
+          marque: string | null
+          modele: string | null
+          numero_chassis: string | null
+          pays_immatriculation: string | null
+          statut: string
+          type_carburant: string | null
+          type_vehicule: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          agence_id?: string | null
+          annee_fabrication?: number | null
+          archived_at?: string | null
+          capacite_reservoir?: number | null
+          created_at?: string
+          created_by?: string | null
+          date_mise_en_circulation?: string | null
+          fms_citerne_id?: string | null
+          id?: string
+          identifiant_interne?: string | null
+          immatriculation?: string | null
+          kilometrage_actuel?: number
+          marque?: string | null
+          modele?: string | null
+          numero_chassis?: string | null
+          pays_immatriculation?: string | null
+          statut?: string
+          type_carburant?: string | null
+          type_vehicule?: string | null
+          updated_at?: string
+        }
+        Update: {
+          agence_id?: string | null
+          annee_fabrication?: number | null
+          archived_at?: string | null
+          capacite_reservoir?: number | null
+          created_at?: string
+          created_by?: string | null
+          date_mise_en_circulation?: string | null
+          fms_citerne_id?: string | null
+          id?: string
+          identifiant_interne?: string | null
+          immatriculation?: string | null
+          kilometrage_actuel?: number
+          marque?: string | null
+          modele?: string | null
+          numero_chassis?: string | null
+          pays_immatriculation?: string | null
+          statut?: string
+          type_carburant?: string | null
+          type_vehicule?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fms_camions_fms_citerne_id_fkey"
+            columns: ["fms_citerne_id"]
+            isOneToOne: false
+            referencedRelation: "fms_citernes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fms_citernes: {
+        Row: {
+          archived_at: string | null
+          capacite_totale: number | null
+          conformite: string | null
+          created_at: string
+          created_by: string | null
+          equipements: string | null
+          id: string
+          nombre_compartiments: number | null
+          numero: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          capacite_totale?: number | null
+          conformite?: string | null
+          created_at?: string
+          created_by?: string | null
+          equipements?: string | null
+          id?: string
+          nombre_compartiments?: number | null
+          numero?: string | null
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          capacite_totale?: number | null
+          conformite?: string | null
+          created_at?: string
+          created_by?: string | null
+          equipements?: string | null
+          id?: string
+          nombre_compartiments?: number | null
+          numero?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       instance_settings: {
         Row: {
           contact_email: string | null
@@ -319,6 +437,10 @@ export type Database = {
           p_resource_id?: string
           p_resource_type: string
         }
+        Returns: undefined
+      }
+      set_role_permissions: {
+        Args: { p_permission_keys: string[]; p_role_key: string }
         Returns: undefined
       }
     }

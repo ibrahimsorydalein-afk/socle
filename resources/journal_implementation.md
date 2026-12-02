@@ -732,3 +732,11 @@ lint 0 (warnings nettoyés), build OK, 17/17.
 - **permission-based** `can()`+`has_permission`, tests ajustés. 
 - **`socle-code-review`** + **`socle-verify`**. 
 - **`socle-validate-module` A-001** : Candidat + cas réel non rempli → NON VALIDÉ.
+
+## 2026-12-02 — FMS MODULE 2 `fms_camions` + `fms_citernes` (dev sécurisé)
+
+- `socle-context`,`socle-validate-module`,`socle-supabase`. **socle-validate-module flexible** + **socle-supabase aligné** + `AGENTS`. **NON `VALIDÉ`, `module_flags` `B-002` OFF, non prod, `validation_cas_reel` à renseigner.** Recherche `webfetch Traccar`; `websearch` HTTP 402. 
+- migration `0006` + appliquée + types. `fms_camions` + `fms_citernes` MODULE 2 + statuts RG + `archived_at` + `set_updated_at` + FK + `fms.camions.*` + RLS `has_permission` + `module_flags`. audit `fms_*`. 
+- `fms-camions.action` `createFmsCamion` admin/`can`, Zod, `has_permission`, audit. `/fleet`, `FmsCamionsBoard` (users-style + icônes + no-nested + modal + statuts + états). nav. 
+- sécurité live opérateur/admin/anon + `has_permission` + RLS + check. 
+- `lint`0 `build`OK `tests`13/13. 
