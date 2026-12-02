@@ -76,7 +76,7 @@ export function FmsCamionsBoard({ rows, canCreate, statuts }: { rows: FmsCamionR
             <Dialog.Backdrop className={MODAL_BACKDROP_CLASS} />
             <Dialog.Popup className={MODAL_POPUP_CLASS}>
               <Dialog.Title className="text-lg font-semibold">Nouveau camion</Dialog.Title>
-              <Dialog.Description className="mt-1 text-sm text-muted-foreground">Fiche véhicule FMS.</Dialog.Description>
+              <Dialog.Description className="mt-1 text-sm text-muted-foreground">Nouveau camion.</Dialog.Description>
               <form action={formAction} className="mt-5 space-y-3">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Input name="identifiantInterne" placeholder="Identifiant interne" />
@@ -87,7 +87,7 @@ export function FmsCamionsBoard({ rows, canCreate, statuts }: { rows: FmsCamionR
                   <Input name="anneeFabrication" type="number" placeholder="Année fabrication" />
                   <Input name="typeVehicule" placeholder="Type véhicule" />
                   <Input name="typeCarburant" placeholder="Type carburant" />
-                  <Input name="capaciteReservoir" type="number" step="0.01" placeholder="Capacité réservoir" />
+                  <Input name="capaciteReservoir" type="number" step="0.01" placeholder="Capacité réservoir carburant" />
                   <Input name="kilometrageActuel" type="number" step="0.01" placeholder="Kilométrage actuel" />
                   <Input name="paysImmatriculation" placeholder="Pays immatriculation" />
                   <select name="statut" defaultValue="disponible" className="h-11 rounded-md border border-input bg-background px-3 text-sm">
