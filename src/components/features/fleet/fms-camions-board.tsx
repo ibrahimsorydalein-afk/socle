@@ -51,7 +51,6 @@ export function FmsCamionsBoard({ rows, canCreate, statuts, filters }: { rows: F
             <option value="all">Tous statuts</option>
             {statuts.map((s) => <option key={s} value={s}>{STATUT_LABELS[s] ?? s}</option>)}
           </select>
-          <input name="pays" defaultValue={filters.pays} placeholder="Pays immatriculation" className="h-11 rounded-md border border-input bg-background px-3 text-sm" aria-label="Pays immatriculation" />
           <input name="type" defaultValue={filters.type} placeholder="Type véhicule" className="h-11 rounded-md border border-input bg-background px-3 text-sm" aria-label="Type véhicule" />
           <button type="submit" className="inline-flex h-11 items-center justify-center rounded-md bg-secondary px-4 text-sm font-medium text-secondary-foreground hover:bg-secondary/80 border border-border">Filtrer</button>
           <a href="/fleet" className="inline-flex h-11 items-center justify-center rounded-md px-2 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">Réinitialiser</a>
